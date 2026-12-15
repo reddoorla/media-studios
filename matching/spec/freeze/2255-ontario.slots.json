@@ -1,0 +1,324 @@
+{
+  "site": "2255-ontario",
+  "uid": "2255-ontario",
+  "title": "2255 Ontario - Media Studios",
+  "metaTitle": "2255 Ontario",
+  "metaImageUrl": "http://d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1000/2b860d92-84af-4d66-9f15-d5637a908fb3.jpg",
+  "fontLinks": [
+    "https://fonts.googleapis.com/css?family=Montserrat:600,300,regular&display=swap"
+  ],
+  "slots": [
+    {
+      "key": "h.i0",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1539/d6b0dbf2-bb3c-4069-a4a3-d77bff4b7a72.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i1",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1920/2b860d92-84af-4d66-9f15-d5637a908fb3.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i2",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1227/c752a50a-332a-4e6d-a19e-690f3629e9b9.png",
+      "section": "h"
+    },
+    {
+      "key": "s0.i0",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/9f707371-2399-4950-9293-acb43a97f118/w:51/26d897db-58c4-444d-a195-9369a7c01b62.png",
+      "section": "s0"
+    },
+    {
+      "key": "s0.i1",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:252/93a3ff93-bb62-40bc-a4d7-501ea077b9cb.png",
+      "section": "s0"
+    },
+    {
+      "key": "s0.i2",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:253/b799b73d-a13c-4342-80a6-90cc8f175285.png",
+      "section": "s0"
+    },
+    {
+      "key": "s0.i3",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:252/60e479fc-6ab6-4b1b-8d08-ce56a0855a25.png",
+      "section": "s0"
+    },
+    {
+      "key": "h.i3",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:50/a8b13f4e-3e1a-4ddd-9f06-b5e4853c76f2.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i4",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:3300/4f21a4c9-5790-468d-a177-032295f9e4e9.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i5",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1645/5a1bf283-c497-4e8e-8416-c6e371ce3e3e.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i6",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1920/c4c59dca-8e84-4496-a50b-33e90464cd7b.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i7",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1920/19d3a513-cf52-4416-8b6e-6f8e1db3f8f6.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i8",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:33/22361958-5524-438c-80f1-71365ef70c67.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i9",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1920/f1d6db39-ea60-4867-9445-47cbd19ec637.jpg",
+      "section": "h"
+    },
+    {
+      "key": "h.i10",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:33/164dd633-42a0-437e-8592-60d00f6021a0.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i11",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:1539/97cb21fb-1551-403b-bee4-eb051fe8505e.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i12",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/9f707371-2399-4950-9293-acb43a97f118/w:40/bf56be7d-863c-4f44-8247-6d92ea7762a9.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i13",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/9f707371-2399-4950-9293-acb43a97f118/w:1183/f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i14",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:96/from:jpg/6dea78e5-d9ab-48b0-90fa-d652f86abfd8.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i15",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:192/from:jpg/6dea78e5-d9ab-48b0-90fa-d652f86abfd8.png",
+      "section": "h"
+    },
+    {
+      "key": "h.i16",
+      "kind": "image",
+      "url": "//d3syaxnfm3oj0e.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/w:192/from:jpg/6dea78e5-d9ab-48b0-90fa-d652f86abfd8.png",
+      "section": "h"
+    },
+    {
+      "key": "h.t0",
+      "kind": "text",
+      "text": "<!DOCTYPE html>",
+      "section": "h"
+    },
+    {
+      "key": "h.t1",
+      "kind": "text",
+      "text": "Vision",
+      "section": "h"
+    },
+    {
+      "key": "h.t2",
+      "kind": "text",
+      "text": "Amenities",
+      "section": "h"
+    },
+    {
+      "key": "h.t3",
+      "kind": "text",
+      "text": "Buildings",
+      "section": "h"
+    },
+    {
+      "key": "h.t4",
+      "kind": "text",
+      "text": "▼",
+      "section": "h"
+    },
+    {
+      "key": "h.t5",
+      "kind": "text",
+      "text": "3100 Thornton",
+      "section": "h"
+    },
+    {
+      "key": "h.t6",
+      "kind": "text",
+      "text": "2255 Ontario",
+      "section": "h"
+    },
+    {
+      "key": "h.t7",
+      "kind": "text",
+      "text": "2233 Ontario",
+      "section": "h"
+    },
+    {
+      "key": "h.t8",
+      "kind": "text",
+      "text": "3333 Empire",
+      "section": "h"
+    },
+    {
+      "key": "h.t9",
+      "kind": "text",
+      "text": "3355 Empire",
+      "section": "h"
+    },
+    {
+      "key": "h.t10",
+      "kind": "text",
+      "text": "Burbank",
+      "section": "h"
+    },
+    {
+      "key": "h.t11",
+      "kind": "text",
+      "text": "Contact ",
+      "section": "h"
+    },
+    {
+      "key": "s0.t0",
+      "kind": "text",
+      "text": "Specifications",
+      "section": "s0"
+    },
+    {
+      "key": "s0.t1",
+      "kind": "text",
+      "text": "Class A Office Building",
+      "section": "s0"
+    },
+    {
+      "key": "s0.t2",
+      "kind": "text",
+      "text": "218,000 Total SF",
+      "section": "s0"
+    },
+    {
+      "key": "s0.t3",
+      "kind": "text",
+      "text": "5 Stories",
+      "section": "s0"
+    },
+    {
+      "key": "h.t12",
+      "kind": "text",
+      "text": "Stacking Plan",
+      "section": "h"
+    },
+    {
+      "key": "h.t13",
+      "kind": "text",
+      "text": "Exterior",
+      "section": "h"
+    },
+    {
+      "key": "h.t14",
+      "kind": "text",
+      "text": "3100 Thornton",
+      "section": "h"
+    },
+    {
+      "key": "h.t15",
+      "kind": "text",
+      "text": "2233 Ontario",
+      "section": "h"
+    },
+    {
+      "key": "s1.t0",
+      "kind": "text",
+      "text": "Come Be A Part Of It.",
+      "section": "s1"
+    },
+    {
+      "key": "h.t16",
+      "kind": "text",
+      "text": "Leasing Team",
+      "section": "h"
+    },
+    {
+      "key": "h.t17",
+      "kind": "text",
+      "text": "Todd Doney",
+      "section": "h"
+    },
+    {
+      "key": "h.t18",
+      "kind": "text",
+      "text": "213.613.3330",
+      "section": "h"
+    },
+    {
+      "key": "h.t19",
+      "kind": "text",
+      "text": "Todd.Doney@cbre.com",
+      "section": "h"
+    },
+    {
+      "key": "h.t20",
+      "kind": "text",
+      "text": "Lic. 00852254",
+      "section": "h"
+    },
+    {
+      "key": "h.t21",
+      "kind": "text",
+      "text": "Doug Marlow",
+      "section": "h"
+    },
+    {
+      "key": "h.t22",
+      "kind": "text",
+      "text": "818.502.6707",
+      "section": "h"
+    },
+    {
+      "key": "h.t23",
+      "kind": "text",
+      "text": "Doug.Marlow@cbre.com",
+      "section": "h"
+    },
+    {
+      "key": "h.t24",
+      "kind": "text",
+      "text": "Lic. 00950434",
+      "section": "h"
+    },
+    {
+      "key": "h.t25",
+      "kind": "text",
+      "text": "A Property Within",
+      "section": "h"
+    }
+  ]
+}

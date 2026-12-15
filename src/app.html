@@ -2,8 +2,19 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
-    <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.png" />
+    <!-- The Tower's own icon, live's two renditions (matching/spec/capture/,
+         sha256 pinned in tests/smoke/favicon.spec.ts). The builder served its
+         w:96 and w:192 requests as 100 and 134 pixels, so those are the sizes. -->
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" sizes="100x100" />
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon-192.png" sizes="134x134" />
+    <link
+      rel="preload"
+      href="%sveltekit.assets%/fonts/montserrat-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon-192.png" />
     <meta name="viewport" content="width=device-width" />
     <!-- The no-JS half of the scroll reveal's first-paint hidden state (app.css,
          `[data-reveal]`). With scripting off this style applies and every
@@ -27,6 +38,30 @@
         [data-reveal] {
           opacity: 1 !important;
           transform: none !important;
+        }
+        /* Slider (src/lib/components/Slider.svelte): every slide in flow and
+           shown, and no controls, since no script will ever drive them. */
+        [data-slider-fade] {
+          display: flex !important;
+          flex-direction: column;
+          gap: 2rem;
+        }
+        [data-slider-slide] {
+          opacity: 1 !important;
+          pointer-events: auto !important;
+        }
+        [data-slider-track] {
+          transform: none !important;
+          flex-direction: column;
+          gap: 2rem !important;
+        }
+        /* Several cards per view carry a fractional inline width; stacked,
+           each card takes the full column. */
+        [data-slider-track] > * {
+          width: 100% !important;
+        }
+        [data-slider-controls] {
+          display: none !important;
         }
       </style>
     </noscript>

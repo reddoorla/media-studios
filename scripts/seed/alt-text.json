@@ -1,0 +1,671 @@
+{
+  "d6b0dbf2-bb3c-4069-a4a3-d77bff4b7a72.png": {
+    "title": "Media Studios-logo blue.png",
+    "alt": "Media Studios",
+    "decorative": false,
+    "clientReview": true
+  },
+  "6aff736e-ea94-4ff0-b726-8175531ad948.jpg": {
+    "title": "Media Studios-1.jpg",
+    "alt": "Glass office buildings around a landscaped courtyard with a lawn, trees and benches",
+    "decorative": false,
+    "clientReview": true
+  },
+  "c6c2ce93-e316-4b1c-836b-4df8058df140.png": {
+    "title": "Media Studios-logo white.png",
+    "alt": "Media Studios",
+    "decorative": false,
+    "clientReview": true
+  },
+  "a73600fd-2395-40eb-b681-dcad4ea12e12.png": {
+    "title": "Play.png",
+    "alt": "Play video",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Play button (white triangle in a circle) over the home hero; no visible text label. Confirm it starts a video."
+  },
+  "26d897db-58c4-444d-a195-9369a7c01b62.png": {
+    "title": "Line-50px.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Short horizontal rule above section headings (e.g. \"Create and Grow\", \"An Oasis of Creativity\")."
+  },
+  "ca5f0151-17f7-41c7-98e7-129012ab4d61.jpg": {
+    "title": "Media Studios-10.jpg",
+    "alt": "Aerial view of office buildings around a tree-lined landscaped walkway",
+    "decorative": false,
+    "clientReview": true
+  },
+  "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": {
+    "title": "bf56be7d-863c-4f44-8247-6d92ea7762a9.png",
+    "alt": "",
+    "decorative": false,
+    "clientReview": true,
+    "note": "could not be fetched (CDN returns 500 at every size). Renders 40x7 px under section headings and in the footer, and shows nothing on the live site either; likely a short divider line, so probably decorative once confirmed."
+  },
+  "187a2436-2c61-4b8a-a184-5fb17cf0eb9a.jpg": {
+    "title": "Media Studios-6.jpg",
+    "alt": "People exercising on treadmills and elliptical machines in a gym",
+    "decorative": false,
+    "clientReview": true
+  },
+  "602836d6-baec-4f57-bc0e-97cbc2ba6f65.png": {
+    "title": "Icon-External Iink.png",
+    "alt": "External link",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Small arrow-out-of-box icon above the Commons / Cafe / Coffee Shop tiles on home; no text label beside it on the live page. Confirm where it links and adjust."
+  },
+  "62a98307-a008-4e70-8d59-daa5bd1378d1.jpg": {
+    "title": "Comm 1 Photo 2.jpg",
+    "alt": "Dining room with wood tables, white chairs, pendant lights and an exposed ceiling",
+    "decorative": false,
+    "clientReview": true
+  },
+  "276c0b3f-2794-4452-80df-f8738a944767.png": {
+    "title": "The Commons-white-web.png",
+    "alt": "The Commons, Media Studios",
+    "decorative": false,
+    "clientReview": true
+  },
+  "d9a9808e-2095-4a0e-a9fb-65d170667df7.jpg": {
+    "title": "MDS16_EXT_066.jpg",
+    "alt": "Outdoor patio with tables and chairs under trellis shade beside a glass building",
+    "decorative": false,
+    "clientReview": true
+  },
+  "76fbd843-7e19-4187-b79a-8dd9302f6660.png": {
+    "title": "The Cafe copy-white-web.png",
+    "alt": "The Cafe, Media Studios",
+    "decorative": false,
+    "clientReview": true
+  },
+  "738e84f8-1096-4f92-a2cc-924e6806539e.jpg": {
+    "title": "C-Store Photo 1.jpg",
+    "alt": "Shop counter with a display case under a sign reading C Store",
+    "decorative": false,
+    "clientReview": true
+  },
+  "a8b05ecd-b792-4c58-bd5d-7b4c65aaefae.png": {
+    "title": "The Coffe Shop-white.png",
+    "alt": "The Coffee Shop, Media Studios",
+    "decorative": false,
+    "clientReview": true,
+    "note": "The uploaded file name says \"Coffe\"; the image itself reads THE COFFEE SHOP."
+  },
+  "2b200d65-1f8a-4cd5-aaab-e437a99231b0.jpg": {
+    "title": "Media Studios-4.jpg",
+    "alt": "Two women eating lunch at a table in a busy dining room",
+    "decorative": false,
+    "clientReview": true
+  },
+  "575882f4-1342-4c7e-ace7-5306656cb148.jpg": {
+    "title": "Media Studios-5.jpg",
+    "alt": "Young girl smiling on a playground climbing structure",
+    "decorative": false,
+    "clientReview": true
+  },
+  "8883f3b3-13b4-494f-8e8f-d46daa047dc0.png": {
+    "title": "Icon-WiFi.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity icon beside the label \"Outdoor WiFi\"."
+  },
+  "7fa2e7e5-b509-4228-b19c-11eb4ed9c2a5.png": {
+    "title": "Icon-ValetService.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity icon beside the label \"Valet Service\"."
+  },
+  "e60fb5ea-de1e-47fb-9c1f-33034927484b.png": {
+    "title": "Icon-EV Charging.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity icon beside the label \"EV Charging\"."
+  },
+  "0af6a60f-15d3-4c95-83a0-0b522963ee3d.png": {
+    "title": "Icon-Coffee Bars.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity icon beside the label \"Coffee Bars\"."
+  },
+  "fb37b99d-f828-4cae-9886-b047cca32fca.png": {
+    "title": "Icon-Recreation.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity icon beside the label \"Recreation\"."
+  },
+  "e99ccf97-48d7-4e5a-81b3-4f7b14d18e11.png": {
+    "title": "Icon-Screening Room.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Amenity icon beside the label \"Screening Rooms\"."
+  },
+  "8797861f-1c0a-4152-8e3a-2cc43512dee8.png": {
+    "title": "3100-stacked.png",
+    "alt": "3100 Thornton",
+    "decorative": false,
+    "clientReview": true
+  },
+  "0517bb40-2415-4829-afd5-1552eff63ba3.png": {
+    "title": "2255-stacked.png",
+    "alt": "2255 Ontario",
+    "decorative": false,
+    "clientReview": true
+  },
+  "7aa0e803-c8a0-48c5-a5c9-d1ef0b1b4ae9.png": {
+    "title": "2233-stacked.png",
+    "alt": "2233 Ontario",
+    "decorative": false,
+    "clientReview": true
+  },
+  "645ae29b-0e06-413b-a540-e727d14d276e.png": {
+    "title": "3333-stacked.png",
+    "alt": "3333 Empire",
+    "decorative": false,
+    "clientReview": true
+  },
+  "50dd1f88-cd17-4194-b217-efcf771b1c8b.png": {
+    "title": "3355-stacked.png",
+    "alt": "3355 Empire",
+    "decorative": false,
+    "clientReview": true
+  },
+  "4f32e392-48ff-4ce8-ba60-7cb76985dbe2.jpg": {
+    "title": "3100_Thornton_Ave-Burbank-001_cropped.jpg",
+    "alt": "Aerial view of office buildings and parking lots, with an airport runway in the distance",
+    "decorative": false,
+    "clientReview": true
+  },
+  "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": {
+    "title": "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png",
+    "alt": "",
+    "decorative": false,
+    "clientReview": true,
+    "note": "could not be fetched (CDN returns 500 at every size). Renders under \"A PROPERTY WITHIN\" on home (498x30) and after \"A Property Within\" in every footer (300x18), blank on the live site too; likely the owner's or portfolio's logo. Needs the original file to write its alt."
+  },
+  "cfc17af2-ff1f-40a4-a5bf-4123cd5f355c.png": {
+    "title": "worthe.png",
+    "alt": "Worthe",
+    "decorative": false,
+    "clientReview": true
+  },
+  "966adedb-0315-4afd-b070-8c89f8792267.png": {
+    "title": "Blackstone.png",
+    "alt": "Blackstone",
+    "decorative": false,
+    "clientReview": true
+  },
+  "a3a15d38-79bf-4b20-b59a-439022a7d61b.jpg": {
+    "title": "TBP_Studio_img_Getty_200417679-web.jpg",
+    "alt": "Two director's chairs on a lit sound stage, seen through open stage doors",
+    "decorative": false,
+    "clientReview": true
+  },
+  "7cb5313b-052a-4ccd-893f-ba7d37947b5e.jpg": {
+    "title": "eva-darron-oCdVtGFeDC0-unsplash-web.jpg",
+    "alt": "Airplane wing and a sunset seen through a plane window",
+    "decorative": false,
+    "clientReview": true
+  },
+  "79d714e5-6a17-4fc3-acf0-1911bc935283.jpg": {
+    "title": "TBP_Burbank_women_coffee-web.jpg",
+    "alt": "Four women talking over coffee at a café table",
+    "decorative": false,
+    "clientReview": true
+  },
+  "b84aa3c5-15e4-487b-9ae8-d53e482acaab.png": {
+    "title": "tenant-1.png",
+    "alt": "Logos: iHeartRadio, Madison Square Garden Entertainment",
+    "decorative": false,
+    "clientReview": true
+  },
+  "e0ecfa2b-51cf-4514-9b2d-22b2939defd1.png": {
+    "title": "tenant-2.png",
+    "alt": "Logos: Legendary, Hallmark Media, Walt Disney Animation Studios",
+    "decorative": false,
+    "clientReview": true
+  },
+  "c73c9036-946f-4a48-a17e-5e817c927d04.png": {
+    "title": "tenant-3.png",
+    "alt": "Logos: Vubiquity, CBS Interactive",
+    "decorative": false,
+    "clientReview": true
+  },
+  "2f770dbe-56bf-46e7-bf2b-b55e4f62ce13.png": {
+    "title": "tenant-4.png",
+    "alt": "Logos: Disney, ABC, Sony",
+    "decorative": false,
+    "clientReview": true
+  },
+  "79880f1e-5ecb-4c5e-928e-56185729d687.png": {
+    "title": "tenant-5.png",
+    "alt": "Logos: Sony, Insomniac Games",
+    "decorative": false,
+    "clientReview": true
+  },
+  "33af73b9-1ae7-4178-9e4a-17f582feb8ec.png": {
+    "title": "tenant-6.png",
+    "alt": "Logos: Hasbro, NBCUniversal",
+    "decorative": false,
+    "clientReview": true
+  },
+  "d3543874-41eb-4d92-b0d6-7632c9150aa2.png": {
+    "title": "tenant-7.png",
+    "alt": "Logos: Kinetic Content, Lighthearted Entertainment",
+    "decorative": false,
+    "clientReview": true
+  },
+  "2903d543-0b71-4270-a97f-c001f5b3bc3e.png": {
+    "title": "Dining-1.png",
+    "alt": "Logos: Porto's Bakery & Cafe, Olive & Thyme, Morton's The Steakhouse",
+    "decorative": false,
+    "clientReview": true
+  },
+  "d381fbb8-49fc-467f-9ba2-74e308805146.png": {
+    "title": "Dining-2.png",
+    "alt": "Logos: Starbucks, The Capital Grille, Alfred",
+    "decorative": false,
+    "clientReview": true
+  },
+  "46f78d4f-9aff-4173-af95-e3c7ed845a31.png": {
+    "title": "Dining-3.png",
+    "alt": "Logos: Sweetfin, Bob's Big Boy, In-N-Out Burger",
+    "decorative": false,
+    "clientReview": true
+  },
+  "40e8a6b8-8a0f-4487-a277-2c083b91f9fe.png": {
+    "title": "Dining-4.png",
+    "alt": "Logos: Whole Foods Market, Trader Joe's, Sprouts Farmers Market",
+    "decorative": false,
+    "clientReview": true
+  },
+  "29f9155f-089f-4322-938d-092b3d87469d.png": {
+    "title": "Dining-5.png",
+    "alt": "Logos: Tesla, Burbank Town Center, Target",
+    "decorative": false,
+    "clientReview": true
+  },
+  "007f2675-0360-43db-be29-4066c5829dc0.png": {
+    "title": "Dining-6.png",
+    "alt": "Logos: Best Buy, IKEA, REI Co-op",
+    "decorative": false,
+    "clientReview": true
+  },
+  "89c27221-da1f-491f-885b-5f588b00f758.png": {
+    "title": "Dining-7.png",
+    "alt": "Logos: BevMo!, Costco Wholesale, Chipotle Mexican Grill",
+    "decorative": false,
+    "clientReview": true
+  },
+  "bae07bbe-73a8-4ff6-b5a9-2059ef4159e8.png": {
+    "title": "Dining-8.png",
+    "alt": "Logos: Yakumi, Don Cuco Mexican Restaurant",
+    "decorative": false,
+    "clientReview": true
+  },
+  "4e8ef484-061d-47f1-8903-7d4707025f48.png": {
+    "title": "service-1.png",
+    "alt": "Logos: Fit Health Club, Drybar",
+    "decorative": false,
+    "clientReview": true
+  },
+  "b1ca8536-c013-4694-8905-628250bddf92.png": {
+    "title": "service-2.png",
+    "alt": "Logos: Residence Inn by Marriott, Marriott, Holiday Inn",
+    "decorative": false,
+    "clientReview": true
+  },
+  "b6e111ad-3d23-49f5-bb05-50d0d1fb1d79.png": {
+    "title": "service-3.png",
+    "alt": "Logos: FedEx, Hilton, Best Western",
+    "decorative": false,
+    "clientReview": true
+  },
+  "c33f8af7-6529-462b-8f12-4907185968de.png": {
+    "title": "service-4.png",
+    "alt": "Logos: Lakeside Golf Club, Hollywood Burbank Airport, Fidelity Investments",
+    "decorative": false,
+    "clientReview": true
+  },
+  "4fff9450-930a-4b90-9432-c50a5c646556.png": {
+    "title": "service-5.png",
+    "alt": "Logos: Citibank, Bank of America, Chase",
+    "decorative": false,
+    "clientReview": true
+  },
+  "97cb21fb-1551-403b-bee4-eb051fe8505e.png": {
+    "title": "Media Studios-logo blue.png",
+    "alt": "Media Studios",
+    "decorative": false,
+    "clientReview": true
+  },
+  "6dea78e5-d9ab-48b0-90fa-d652f86abfd8.png": {
+    "title": "6dea78e5-d9ab-48b0-90fa-d652f86abfd8.png",
+    "alt": "Media Studios",
+    "decorative": false,
+    "clientReview": true,
+    "note": "MS monogram used only as the site favicon (link rel=\"icon\"), not shown in the page, so this alt is never rendered."
+  },
+  "d2803909-08fe-4dd5-98cb-fd29971071ef.jpg": {
+    "title": "© Oe-Ueda _13A5976 .jpg",
+    "alt": "3100 Thornton, a glass and metal office building behind trees and a landscaped entry plaza",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Hero of /3100-thornton; also the \"3100 Thornton\" card on /3355-empire."
+  },
+  "39517775-8830-4446-b416-25165a2a2b17.png": {
+    "title": "3100-Title-2x.png",
+    "alt": "3100 Thornton",
+    "decorative": false,
+    "clientReview": true
+  },
+  "8a8ae95f-11f9-433a-85a7-1db208b82a2f.png": {
+    "title": "3100-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"CLASS A OFFICE BUILDING\"."
+  },
+  "6959d48a-0b08-448b-991b-2a15789ade48.png": {
+    "title": "3100-SF-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"199,000 TOTAL SF\"."
+  },
+  "6f54394c-5d65-44ff-a026-e7d31855e896.png": {
+    "title": "3100-Floors-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"4 STORIES\"."
+  },
+  "a8b13f4e-3e1a-4ddd-9f06-b5e4853c76f2.png": {
+    "title": "Line-50px.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Short horizontal rule above \"Stacking Plan\" on the building pages."
+  },
+  "2f2a52b2-7f71-431b-9220-a53342aefa4d.png": {
+    "title": "3100.png",
+    "alt": "Illustration of a four-storey building marked 3100 with blue glass panels, floors labelled 1 to 4",
+    "decorative": false,
+    "clientReview": true
+  },
+  "a53354db-b1b2-4ae3-a039-105c410d61c7.png": {
+    "title": "MS 3100-Info.png",
+    "alt": "Total 199,000 SF. Available 199,000 SF.",
+    "decorative": false,
+    "clientReview": true
+  },
+  "ec292449-e5a1-40b0-a6a0-bb41e0ae9a6e.jpg": {
+    "title": "Media Studios-3100-1.jpg",
+    "alt": "Glass office building lit at dusk behind trees",
+    "decorative": false,
+    "clientReview": true
+  },
+  "f27a38cd-15af-4f18-a1cb-9453c979bdac.jpg": {
+    "title": "Media Studios-9.jpg",
+    "alt": "Screening room with tiered rows of red seats facing a screen",
+    "decorative": false,
+    "clientReview": true
+  },
+  "4d29093f-28be-4486-ab3d-4590d36bb53b.jpg": {
+    "title": "Media Studios-8.jpg",
+    "alt": "People running on a row of treadmills in a gym",
+    "decorative": false,
+    "clientReview": true
+  },
+  "9235c500-e070-4241-8ca4-7e46ddbd91a4.jpg": {
+    "title": "Media Studios-17.jpg",
+    "alt": "Chef handing a plate of sushi across a counter to a woman",
+    "decorative": false,
+    "clientReview": true
+  },
+  "f86ab1a8-e8dd-4e75-9cd1-9efb2387c4e6.jpg": {
+    "title": "_13A5196 copy 4.jpg",
+    "alt": "Glass office building with a teal corner tower above landscaped grounds",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Used as the \"3355 Empire\" card on /3100-thornton and the Exterior photo on /3355-empire."
+  },
+  "22361958-5524-438c-80f1-71365ef70c67.png": {
+    "title": "Arrow-left.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Left arrow beside the previous-building link label (e.g. \"3355 EMPIRE\")."
+  },
+  "2b860d92-84af-4d66-9f15-d5637a908fb3.jpg": {
+    "title": "Media Studios-2255-2.jpg",
+    "alt": "2255 Ontario, a brick and glass office building among trees and a lawn",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Hero of /2255-ontario; also the \"2255 Ontario\" card on /3100-thornton and /2233-ontario."
+  },
+  "164dd633-42a0-437e-8592-60d00f6021a0.png": {
+    "title": "Arrow-right.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Right arrow beside the next-building link label (e.g. \"2233 ONTARIO\")."
+  },
+  "c752a50a-332a-4e6d-a19e-690f3629e9b9.png": {
+    "title": "2255-Title-2x.png",
+    "alt": "2255 Ontario",
+    "decorative": false,
+    "clientReview": true
+  },
+  "93a3ff93-bb62-40bc-a4d7-501ea077b9cb.png": {
+    "title": "2255-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"CLASS A OFFICE BUILDING\"."
+  },
+  "b799b73d-a13c-4342-80a6-90cc8f175285.png": {
+    "title": "2255-SF-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"218,000 TOTAL SF\"."
+  },
+  "60e479fc-6ab6-4b1b-8d08-ce56a0855a25.png": {
+    "title": "2255-Floors-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"5 STORIES\"."
+  },
+  "4f21a4c9-5790-468d-a177-032295f9e4e9.png": {
+    "title": "2255.png",
+    "alt": "Illustration of a five-storey brick and glass office building on a parking structure, floors labelled 1 to 5",
+    "decorative": false,
+    "clientReview": true
+  },
+  "5a1bf283-c497-4e8e-8416-c6e371ce3e3e.png": {
+    "title": "MS-2255-Info.png",
+    "alt": "Total 218,000 SF. Available 3,000 SF to 19,300 SF, contiguous to 30,600 SF.",
+    "decorative": false,
+    "clientReview": true
+  },
+  "c4c59dca-8e84-4496-a50b-33e90464cd7b.jpg": {
+    "title": "Media Studios-2255-1.jpg",
+    "alt": "Brick and glass office buildings beside a lawn and a patio with white umbrellas",
+    "decorative": false,
+    "clientReview": true
+  },
+  "19d3a513-cf52-4416-8b6e-6f8e1db3f8f6.jpg": {
+    "title": "Media Studios-3100-2.jpg",
+    "alt": "Office building with a glass and metal facade behind trees and a landscaped entry plaza",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Shown as the \"3100 Thornton\" card on /2255-ontario; not that page's hero, so not named."
+  },
+  "f1d6db39-ea60-4867-9445-47cbd19ec637.jpg": {
+    "title": "Media Studios-2233-1.jpg",
+    "alt": "2233 Ontario, a three-storey office building with curved metal bands and glass",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Hero of /2233-ontario; also the \"2233 Ontario\" card on /2255-ontario and /3333-empire."
+  },
+  "003a82ca-2445-46be-a858-0d0412152ec2.png": {
+    "title": "2233-Title-2x.png",
+    "alt": "2233 Ontario",
+    "decorative": false,
+    "clientReview": true
+  },
+  "08703841-9d22-408e-b439-9c6c8700be51.png": {
+    "title": "2233-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"CLASS A OFFICE BUILDING\"."
+  },
+  "6988052a-2e0a-4ac9-a38c-06b6716a90d9.png": {
+    "title": "2233-SF-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"97,000 TOTAL SF\"."
+  },
+  "628741e1-2cc7-499f-8cfc-8e744b531fa9.png": {
+    "title": "2233-Floors-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"3 STORIES\"."
+  },
+  "41532aaa-2fc6-4df4-9322-9d87ec2f9071.png": {
+    "title": "2233.png",
+    "alt": "Illustration of a three-storey office building with green-tinted windows, floors labelled 1 to 3",
+    "decorative": false,
+    "clientReview": true
+  },
+  "03152d25-b257-4027-989b-42cf0e4a90d6.png": {
+    "title": "MS 2233-Info.png",
+    "alt": "Total 97,000 SF. Available: Suite 150, 7,300 SF; Suite 100, 9,500 SF.",
+    "decorative": false,
+    "clientReview": true
+  },
+  "eddef9d5-34e0-465e-a8ff-d6510ddabb25.jpg": {
+    "title": "Media Studios-2233-2.jpg",
+    "alt": "Three-storey office building with curved metal bands and glass behind shrubs and a lawn",
+    "decorative": false,
+    "clientReview": true
+  },
+  "33c30455-73bb-4987-a0b8-dbb146cde1a5.jpg": {
+    "title": "Media Studios-3333-1.jpg",
+    "alt": "Glass office building behind a row of trees under a clear sky",
+    "decorative": false,
+    "clientReview": true
+  },
+  "3152113f-c76d-4ef8-a3d7-77465df16534.jpg": {
+    "title": "© Oe-Ueda _13A5482.jpg",
+    "alt": "3333 Empire, a glass office building behind trees and a lawn with benches",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Hero of /3333-empire; also the \"3333 Empire\" card on /3355-empire."
+  },
+  "69746d39-b168-46cd-810b-01e7597ea8ef.png": {
+    "title": "3333-Title-2x.png",
+    "alt": "3333 Empire",
+    "decorative": false,
+    "clientReview": true
+  },
+  "051c5b6e-7d6d-4613-990e-4f0d0786e9da.png": {
+    "title": "3333-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"CLASS A OFFICE BUILDING\"."
+  },
+  "a02845e5-77eb-4ef2-bb3e-615d2b72cb6b.png": {
+    "title": "3333-SF-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"195,000 TOTAL SF\"."
+  },
+  "b03b6b19-e643-465e-82fd-02ae110a5048.png": {
+    "title": "3333-Floors-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"5 STORIES\"."
+  },
+  "ce587f4e-7267-4e94-986f-c5175963b31f.png": {
+    "title": "3333-Web.png",
+    "alt": "Illustration of two connected glass office buildings with an arched entrance beside a parking structure",
+    "decorative": false,
+    "clientReview": true,
+    "note": "The same drawing is the stacking plan on both /3333-empire and /3355-empire. Unlike the other plans it has no floor numbers."
+  },
+  "576903d6-4272-43e8-a56c-4b06ed0a683f.png": {
+    "title": "MS 3333.png",
+    "alt": "Total 195,000 SF. Available 0 SF.",
+    "decorative": false,
+    "clientReview": true
+  },
+  "a6b296ca-92fa-451b-bc5c-42fabfbe39ab.jpg": {
+    "title": "Media Studios-3333-2.jpg",
+    "alt": "Glass office building with lit windows at dusk",
+    "decorative": false,
+    "clientReview": true
+  },
+  "ef8bde31-69a8-408f-85e2-66f9fca66259.jpg": {
+    "title": "Media Studios-3355-1.jpg",
+    "alt": "Glass office building with a teal corner tower above landscaped slopes and trees",
+    "decorative": false,
+    "clientReview": true
+  },
+  "23b0f8a0-f186-4227-9815-1bb3a0ad0dbc.jpg": {
+    "title": "Media Studios-3355-3.jpg",
+    "alt": "3355 Empire, a glass office building beside a landscaped path and garden",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Hero of /3355-empire."
+  },
+  "2aec319e-401d-456e-82d7-eaa5826b67a3.png": {
+    "title": "3355-Title-2x.png",
+    "alt": "3355 Empire",
+    "decorative": false,
+    "clientReview": true
+  },
+  "2867abcf-ac5c-4256-b589-c5bc251af66c.png": {
+    "title": "3355-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"CLASS A OFFICE BUILDING\"."
+  },
+  "be17df8f-8c44-4ad4-866a-ca574c8a3596.png": {
+    "title": "3355-SF-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"172,000 TOTAL SF\"."
+  },
+  "4026e562-ab1a-4692-a69d-cb2ec7459740.png": {
+    "title": "3355-Floors-2x.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "White outline building drawing beside the specification label \"5 STORIES\"."
+  },
+  "496fa485-8327-4625-9c29-1024f4dc6748.png": {
+    "title": "MS 3355.png",
+    "alt": "Total 172,000 SF. Available: Suite 500, 37,000 SF.",
+    "decorative": false,
+    "clientReview": true
+  }
+}
