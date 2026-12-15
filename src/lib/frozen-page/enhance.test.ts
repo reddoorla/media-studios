@@ -173,8 +173,20 @@ describe.each(PAGES)("the render-time patches on %s", (uid) => {
     // One link per tile: the bar and label nested in a band share it, and are
     // silent beside it, so its name is heard once.
     expect(page().querySelectorAll("a.rd-datalink:not(.rd-play)")).toHaveLength(tiles.length);
-    for (const nested of page().querySelectorAll<HTMLElement>("[data-link] [data-link]")) {
-      expect(nested.closest('[aria-hidden="true"]'), nested.id).not.toBeNull();
+    // A named photo tile's caption text is silent: the link names it. Read
+    // from the template, where each caption is still its slot token.
+    const raw = new DOMParser().parseFromString(enhanceFrozenHtml(template), "text/html");
+    for (const a of raw.querySelectorAll<HTMLElement>(
+      "[data-bgmedia] > a.rd-datalink[aria-label]",
+    )) {
+      const walker = raw.createTreeWalker(a.parentElement!, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (!n.textContent!.includes("⟦t:")) continue;
+        expect(
+          n.parentElement!.closest('[aria-hidden="true"]'),
+          a.parentElement!.id,
+        ).not.toBeNull();
+      }
     }
   });
 });
@@ -230,20 +242,24 @@ describe("linkDataLinks", () => {
     expect(linkDataLinks(html)).toBe(html);
   });
 
-  it("hides a named tile's caption bar, which its link already names", () => {
-    const out = linkDataLinks(
-      '<div id="t" data-link="/3355-empire"><div id="t-item-0" class="blocks1" data-link="/3355-empire"><div class="block-body">3355 Empire</div></div></div>',
-    );
-    const doc = new DOMParser().parseFromString(out, "text/html");
-    expect(doc.querySelector("#t > a")?.getAttribute("aria-label")).toBe("3355 Empire");
-    expect(doc.querySelector("#t-item-0")?.getAttribute("aria-hidden")).toBe("true");
+  it("hides a named photo tile's caption bar, which its link already names", () => {
+    // 2255 Ontario's bars carry no data-link of their own; the others' do.
+    for (const bar of ['class="blocks1"', 'class="blocks1" data-link="/3355-empire"']) {
+      const out = linkDataLinks(
+        `<div id="t" data-link="/3355-empire" data-bgmedia="1"><div id="t-item-0" ${bar}><div class="block-body">3355 Empire</div></div></div>`,
+      );
+      const doc = new DOMParser().parseFromString(out, "text/html");
+      expect(doc.querySelector("#t > a")?.getAttribute("aria-label"), bar).toBe("3355 Empire");
+      expect(doc.querySelector("#t-item-0")?.getAttribute("aria-hidden"), bar).toBe("true");
+    }
   });
 
   it("leaves an unnamed tile's caption readable", () => {
     const out = linkDataLinks(
-      '<div id="t" data-link="/elsewhere"><div id="t-item-0" data-link="/elsewhere">Caption</div></div>',
+      '<div id="t" data-link="/elsewhere" data-bgmedia="1"><div id="t-item-0" class="blocks1">Caption</div></div>',
     );
-    expect(out).not.toContain('id="t-item-0" data-link="/elsewhere" aria-hidden');
+    const doc = new DOMParser().parseFromString(out, "text/html");
+    expect(doc.querySelector("#t-item-0")?.hasAttribute("aria-hidden")).toBe(false);
   });
 
   it("gives an unnamed target a pointer-only link, kept out of the tab order", () => {

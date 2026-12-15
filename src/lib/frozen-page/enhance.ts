@@ -260,34 +260,38 @@ export const DATA_LINK_NAMES: Readonly<Record<string, string>> = {
  * `data-link` element gets a real link as its first child, which
  * FROZEN_ENHANCE_CSS stretches over the element, so a click goes where live's
  * goes, with or without JS, and the keyboard can reach it. Nested `data-link`
- * elements (the bar and label inside a band) share their band's link, and are
- * hidden from assistive technology when that link is named. A target
+ * elements (the bar and label inside a band) share their band's link, and a
+ * named photo tile's caption bar is hidden from assistive technology. A target
  * with no known name gets a pointer-only link, out of the tab order and hidden
  * from assistive technology, rather than a link with no name. LEDGER "[patch]
  * data-link tiles".
  */
 export function linkDataLinks(html: string): string {
   let outer: string | undefined;
-  let named = false;
-  return html.replace(
+  const captioned = new Set<string>();
+  const linked = html.replace(
     /<(div|section)\b([^>]*?)\sdata-link="([^"]*)"([^>]*)>/g,
     (tag, _name: string, pre: string, href: string, post: string) => {
       const id = /\bid="([^"]*)"/.exec(pre + post)?.[1];
-      if (outer !== undefined && id?.startsWith(`${outer}-`)) {
-        // The caption bar and its arrow inside a building tile are the
-        // band's link drawn: the link already says where it goes, so a
-        // screen reader heard the name twice, as the link and again as the
-        // caption's text (review round 3, lens B).
-        return named ? tag.replace(/>$/, ' aria-hidden="true">') : tag;
-      }
+      if (outer !== undefined && id?.startsWith(`${outer}-`)) return tag;
       outer = id;
-      named = false;
       if (!/^(https?:\/\/|\/)[^"<>\s]*$/.test(href)) return tag;
       const name = DATA_LINK_NAMES[href];
-      named = Boolean(name);
+      if (name && id && /\bdata-bgmedia=/.test(tag)) captioned.add(id);
       const attrs = name ? `aria-label="${name}"` : 'tabindex="-1" aria-hidden="true"';
       return `${tag}<a class="rd-datalink" href="${href}" ${attrs}></a>`;
     },
+  );
+  // A building tile is a photo (`data-bgmedia`) whose first block is its
+  // caption bar: the building's name and an arrow. The link laid over the
+  // tile already names the building, so a screen reader heard it twice, as
+  // the link and again as the caption's text (review round 3, lens B). The
+  // bar is hidden from assistive technology on every named photo tile,
+  // whether or not the builder marked it `data-link` too: on 2255 Ontario it
+  // did not, and round 3's rule, keyed on that attribute, missed both tiles
+  // (round 4, lens B).
+  return linked.replace(/<div id="([^"]+)-item-0" class="blocks1"/g, (tag, holder: string) =>
+    captioned.has(holder) ? `${tag} aria-hidden="true"` : tag,
   );
 }
 
@@ -457,4 +461,7 @@ export const FROZEN_ENHANCE_CSS = [
   // ring on each side of the dark one, a white-on-dark or dark-on-light edge
   // shows on any ground.
   ".rd-datalink:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 6px #004f73,inset 0 0 0 9px #fff}",
+  // The TBP FIT link is its 20px icon alone, which those 9px of rings covered
+  // (round 4, lens B): the same white and dark rings, drawn outside it.
+  '.rd-datalink[href="http://tbpfit.com/"]:focus-visible{outline:3px solid #004f73;outline-offset:3px;box-shadow:0 0 0 3px #fff}',
 ].join("");

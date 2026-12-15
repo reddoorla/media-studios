@@ -79,3 +79,9 @@ The entries above stand as written; these correct and complete them.
 - [patch] Buildings list on hover — the rows keep their transparent border, so the row below no longer rises 1px.
 - [a11y] building tiles — the caption bar inside a named tile link is `aria-hidden`, and home's five drawn building names (`*-stacked.png`) are decorative in `scripts/seed/alt-text.json`: each tile's link already names its building, and a screen reader heard the name twice.
 - [patch] sticky nav and reveal — the reveal is armed after a navigation settles (`afterNavigate`), not on mount: after a band click from the bottom of one building, the next one's bands were measured at the old scroll position and none was armed.
+
+## 2026-12-15, review round 4 on #5
+
+- [a11y] building tiles — corrects round 3's line above in two ways. The caption bar sits beside the tile's link, inside the tile, not inside the link (the link is an empty overlay). And round 3 hid only bars the builder had also marked `data-link`; 2255 Ontario's two bars are not, so both its tiles still read their names twice (round 4, lens B). Now every named photo tile's caption block (`<id>-item-0`, `blocks1`) is hidden, whatever its attributes. The caption is editable in Prismic, but the link's name is the fixed name of the building it goes to; on all five pages today the two are the same.
+- [a11y] tile focus ring — the TBP FIT link on `/` is its 20×21px icon alone, and the 9px of inset rings covered it; that link's white and dark rings are drawn outside it instead.
+- [patch] client-side navigation — the home route is keyed on its data too, so a preview refresh that changes only its slots rebinds the sticky nav and the menu.

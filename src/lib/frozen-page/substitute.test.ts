@@ -248,6 +248,19 @@ describe("substitute — live's image crops", () => {
     expect(out("https://images.prismic.io/r/strip.jpg", 1920, 600)).not.toContain("rect=");
   });
 
+  it("counts live's crop in pixels of the tag's data-size", () => {
+    // A crop made on a 2400-wide original, shown here on a 1200-wide photo:
+    // half of each number, not the crop's own x + w.
+    const tag =
+      '<div data-size="2400" data-opt="crop:1000x500x200x100" style="background-image:url(⟦i:k⟧)">';
+    expect(
+      substitute(
+        tag,
+        new Map([["k", { url: "https://images.prismic.io/r/a.jpg", width: 1200, height: 800 }]]),
+      ),
+    ).toContain("a.jpg?rect=100,50,500,250");
+  });
+
   it("leaves an image on any other host as it is", () => {
     expect(out("https://example.com/hero.jpg", 1920, 1080)).toContain(
       "url('https://example.com/hero.jpg')",

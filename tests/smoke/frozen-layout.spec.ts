@@ -233,9 +233,29 @@ test("a tile's focus ring shows a white ring inside its dark one, so it shows on
   const tile = page.locator('a.rd-datalink[href="/3333-empire"]');
   await page.keyboard.press("Tab");
   await tile.focus();
-  const shadow = await tile.evaluate((a) => getComputedStyle(a).boxShadow);
-  // Two inset rings, dark then white beneath it, inside the white outline.
-  expect(shadow).toMatch(/rgb\(0, 79, 115\)[^,]*inset.*rgb\(255, 255, 255\)[^,]*inset/);
+  // Polled: the link's colours ease in, so the first frame reads transparent.
+  await expect
+    .poll(() => tile.evaluate((a) => getComputedStyle(a).boxShadow))
+    .toMatch(/rgb\(0, 79, 115\)[^,]*inset.*rgb\(255, 255, 255\)[^,]*inset/);
+});
+
+test("the TBP FIT link's focus ring leaves its icon showing", async ({ page }) => {
+  await open(page, 1280, "/");
+  const link = page.locator('a.rd-datalink[href="http://tbpfit.com/"]');
+  await page.keyboard.press("Tab");
+  await link.focus();
+  // Drawn outside the 20px link, not over it (polled: the ring eases in).
+  await expect
+    .poll(() =>
+      link.evaluate((a) => ({
+        outside: parseFloat(getComputedStyle(a).outlineOffset) > 0,
+        shadow: getComputedStyle(a).boxShadow,
+      })),
+    )
+    .toEqual({ outside: true, shadow: expect.not.stringContaining("inset") });
+  await expect
+    .poll(() => link.evaluate((a) => getComputedStyle(a).boxShadow))
+    .toContain("rgb(255, 255, 255)");
 });
 
 test.describe("with motion allowed", () => {
