@@ -3,9 +3,10 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-// The Tower's favicon is live's own (the "TW" mark), in live's two sizes,
-// not the starter's. Each icon the page links is fetched from the server and
-// must be byte-for-byte the rendition captured from live.
+// Media Studios' favicon is live's own, not the starter's. Live links a w:96
+// and a w:192 rendition; the builder served both as the same 64x64 file.
+// Each icon the page links is fetched from the server and must be
+// byte-for-byte a rendition captured from live.
 const manifest = JSON.parse(
   readFileSync(
     fileURLToPath(new URL("../../matching/spec/capture/manifest.json", import.meta.url)),
@@ -13,10 +14,10 @@ const manifest = JSON.parse(
   ),
 ) as { files: { url: string; sha256: string }[] };
 const captured = (width: number) =>
-  manifest.files.find((f) => f.url.includes(`/w:${width}/`) && f.url.includes("472fa090"))!.sha256;
+  manifest.files.find((f) => f.url.includes(`/w:${width}/`) && f.url.includes("6dea78e5"))!.sha256;
 
 test(
-  "the page's icons are live's Tower icon, from the capture's w:96 and w:192 renditions (100×100 and 134×134)",
+  "the page's icons are live's Media Studios icon, the capture's w:96 and w:192 renditions",
   { tag: "@smoke" },
   async ({ page, request }) => {
     await page.goto("/");
@@ -34,6 +35,6 @@ test(
           .digest("hex"),
       );
     }
-    expect([...hashes].sort()).toEqual([captured(96), captured(192)].sort());
+    expect([...hashes].sort()).toEqual([...new Set([captured(96), captured(192)])].sort());
   },
 );

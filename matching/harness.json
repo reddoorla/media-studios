@@ -1,5 +1,5 @@
 {
-  "ref": "https://www.thetowerburbank.com",
+  "ref": "https://www.mediastudiosburbank.com",
   "cand": "http://localhost:5173",
   "matrix": [
     1440,
@@ -10,10 +10,10 @@
   "threshold": 0.1,
   "maxHeightDelta": 0.05,
   "scrollPageTime": 250,
-  "refMark": "26c9ecb9-bc35-4562-8155-fadfee8df2b2",
+  "refMark": "d6773db8-a3b2-45f4-97f9-d7d28d85d2b8",
   "candMark": "_app/immutable",
   "selfHosts": [
-    "the-tower-burbank.netlify.app"
+    "media-studios.netlify.app"
   ],
   "pages": {
     "home": {
@@ -23,6 +23,51 @@
       "published": "/",
       "anchors": [],
       "spec": "home",
+      "group": "nav"
+    },
+    "3100-thornton": {
+      "uid": "3100-thornton",
+      "ref": "/3100-thornton",
+      "cand": "/3100-thornton",
+      "published": "/3100-thornton",
+      "anchors": [],
+      "spec": "3100-thornton",
+      "group": "nav"
+    },
+    "2255-ontario": {
+      "uid": "2255-ontario",
+      "ref": "/2255-ontario",
+      "cand": "/2255-ontario",
+      "published": "/2255-ontario",
+      "anchors": [],
+      "spec": "2255-ontario",
+      "group": "nav"
+    },
+    "2233-ontario": {
+      "uid": "2233-ontario",
+      "ref": "/2233-ontario",
+      "cand": "/2233-ontario",
+      "published": "/2233-ontario",
+      "anchors": [],
+      "spec": "2233-ontario",
+      "group": "nav"
+    },
+    "3333-empire": {
+      "uid": "3333-empire",
+      "ref": "/3333-empire",
+      "cand": "/3333-empire",
+      "published": "/3333-empire",
+      "anchors": [],
+      "spec": "3333-empire",
+      "group": "nav"
+    },
+    "3355-empire": {
+      "uid": "3355-empire",
+      "ref": "/3355-empire",
+      "cand": "/3355-empire",
+      "published": "/3355-empire",
+      "anchors": [],
+      "spec": "3355-empire",
       "group": "nav"
     }
   }

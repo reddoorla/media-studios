@@ -5,10 +5,20 @@ import { describe, it, expect, vi } from "vitest";
 // STATIC_ROUTES in +server.ts). A draft policy is left out: see the draft cases.
 // `getAllByType` is a spy so the netlify.app cases can assert the CMS is never
 // asked for documents the response would not list.
+// The mock answers by type, as Prismic does: this repository has only the
+// `frozen_page` type, so asking it for any other type is refused (a 400 on
+// the real API), and a sitemap that queried the wrong type would fail here
+// rather than list nothing.
 const prismic = vi.hoisted(() => ({
   isPlaceholderRepo: true,
-  getAllByType: vi.fn(async () => [] as unknown[]),
+  byType: {} as Record<string, unknown[]>,
+  getAllByType: vi.fn(),
 }));
+prismic.getAllByType.mockImplementation(async (type: string) => {
+  const docs = prismic.byType[type];
+  if (!docs) throw new Error(`unexpected type "${type}" (400 on this repository)`);
+  return docs;
+});
 vi.mock("$lib/prismicio", () => ({
   get isPlaceholderRepo() {
     return prismic.isPlaceholderRepo;
@@ -45,8 +55,8 @@ const handlerWithDraft = async (draft: boolean) => {
 
 describe("GET /sitemap.xml", () => {
   it("lists the privacy page once its policy is published", async () => {
-    expect(await body("https://www.thetowerburbank.com")).toContain(
-      "<loc>https://www.thetowerburbank.com/privacy</loc>",
+    expect(await body("https://www.mediastudiosburbank.com")).toContain(
+      "<loc>https://www.mediastudiosburbank.com/privacy</loc>",
     );
   });
 
@@ -69,10 +79,12 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
   const wired = () => {
     prismic.isPlaceholderRepo = false;
     prismic.getAllByType.mockClear();
-    prismic.getAllByType.mockResolvedValue([
-      { uid: "home", last_publication_date: "2026-09-01T00:00:00Z" },
-      { uid: "about", last_publication_date: "2026-09-01T00:00:00Z" },
-    ]);
+    prismic.byType = {
+      frozen_page: [
+        { uid: "home", last_publication_date: "2026-09-01T00:00:00Z" },
+        { uid: "3100-thornton", last_publication_date: "2026-09-01T00:00:00Z" },
+      ],
+    };
   };
 
   it("is rendered per request, not baked at build time", () => {
@@ -98,40 +110,63 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
     expect(xml).toContain("<lastmod>2026-09-01T00:00:00.000Z</lastmod>");
   });
 
-  it("lists exactly the site's paths and /privacy on the production domain", async () => {
+  it("lists exactly the site's six paths and /privacy on the production domain", async () => {
     wired();
-    prismic.getAllByType.mockResolvedValue([
-      { uid: "home", last_publication_date: "2026-09-01T00:00:00Z" },
+    const at = "2026-09-01T00:00:00Z";
+    prismic.byType = {
+      frozen_page: [
+        "home",
+        "3100-thornton",
+        "2255-ontario",
+        "2233-ontario",
+        "3333-empire",
+        "3355-empire",
+      ].map((uid) => ({ uid, last_publication_date: at })),
+    };
+    expect(locs(await body("https://www.mediastudiosburbank.com"))).toEqual([
+      "https://www.mediastudiosburbank.com/",
+      "https://www.mediastudiosburbank.com/3100-thornton",
+      "https://www.mediastudiosburbank.com/2255-ontario",
+      "https://www.mediastudiosburbank.com/2233-ontario",
+      "https://www.mediastudiosburbank.com/3333-empire",
+      "https://www.mediastudiosburbank.com/3355-empire",
+      "https://www.mediastudiosburbank.com/privacy",
     ]);
-    expect(locs(await body("https://www.thetowerburbank.com"))).toEqual([
-      "https://www.thetowerburbank.com/",
-      "https://www.thetowerburbank.com/privacy",
+  });
+
+  it("leaves out a frozen_page document that has no committed template", async () => {
+    wired();
+    prismic.byType = {
+      frozen_page: [{ uid: "draft-building", last_publication_date: "2026-09-01T00:00:00Z" }],
+    };
+    expect(locs(await body("https://www.mediastudiosburbank.com"))).toEqual([
+      "https://www.mediastudiosburbank.com/privacy",
     ]);
   });
 
   it("gives the static privacy route no lastmod, which would change on every fetch", async () => {
     wired();
-    const xml = await body("https://www.thetowerburbank.com");
-    expect(xml).toMatch(/<loc>https:\/\/www\.thetowerburbank\.com\/privacy<\/loc>\s*<\/url>/);
+    const xml = await body("https://www.mediastudiosburbank.com");
+    expect(xml).toMatch(/<loc>https:\/\/www\.mediastudiosburbank\.com\/privacy<\/loc>\s*<\/url>/);
   });
 
   it("lists every page on the production domain, on that domain's origin", async () => {
     wired();
     expect(locs(await body("https://www.example.com"))).toEqual([
       "https://www.example.com/",
-      "https://www.example.com/about",
+      "https://www.example.com/3100-thornton",
       "https://www.example.com/privacy",
     ]);
   });
 });
 
 describe("GET /sitemap.xml while the privacy policy is a draft", () => {
-  const home = [{ uid: "home", last_publication_date: "2026-09-01T00:00:00Z" }];
-  const origin = "https://www.thetowerburbank.com";
+  const home = { frozen_page: [{ uid: "home", last_publication_date: "2026-09-01T00:00:00Z" }] };
+  const origin = "https://www.mediastudiosburbank.com";
 
   it("omits /privacy and lists only the CMS pages", async () => {
     prismic.isPlaceholderRepo = false;
-    prismic.getAllByType.mockResolvedValue(home);
+    prismic.byType = home;
     const get = await handlerWithDraft(true);
     const response = await get({
       url: new URL(`${origin}/sitemap.xml`),
@@ -142,7 +177,7 @@ describe("GET /sitemap.xml while the privacy policy is a draft", () => {
 
   it("lists /privacy once the flag is cleared, so the draft case is the flag's doing", async () => {
     prismic.isPlaceholderRepo = false;
-    prismic.getAllByType.mockResolvedValue(home);
+    prismic.byType = home;
     const get = await handlerWithDraft(false);
     const response = await get({
       url: new URL(`${origin}/sitemap.xml`),

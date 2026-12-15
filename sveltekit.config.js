@@ -190,9 +190,11 @@ const config = {
         // Cloudflare Turnstile contact-form widget (enable via PUBLIC_TURNSTILE_SITE_KEY).
         "https://challenges.cloudflare.com",
       ],
-      // Google Fonts stylesheet host (paired with fonts.gstatic.com under
-      // font-src). Self-hosted fonts need nothing extra.
-      "style-src": ["self", "unsafe-inline", "https://fonts.googleapis.com"],
+      // Montserrat is self-hosted (static/fonts): no Google Fonts host. The
+      // frozen templates still carry live's Google Fonts <link> (enhance.ts
+      // strips it at render); the policy refuses it too, so no visitor's
+      // browser asks Google even if the strip ever misses.
+      "style-src": ["self", "unsafe-inline"],
       // tiles.openfreemap.org: the burbank_map slice's MapLibre style, its
       // vector tiles, glyphs and sprites (docs/band-set.md "Swapping the
       // map's tile style"). No blob: anywhere: the worker is a same-origin
@@ -214,7 +216,7 @@ const config = {
       // same-origin file the slice points it at with setWorkerUrl.
       "worker-src": ["self"],
       "child-src": ["self"],
-      "font-src": ["self", "data:", "https://fonts.gstatic.com"],
+      "font-src": ["self", "data:"],
       "base-uri": ["self"],
       "form-action": ["self"],
       "frame-ancestors": ["self"],

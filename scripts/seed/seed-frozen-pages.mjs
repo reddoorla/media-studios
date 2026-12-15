@@ -12,8 +12,8 @@
 // - The slots are each template's own tokens, in page order: one slot per
 //   `⟦t:KEY⟧` / `⟦i:KEY⟧`, so every token has a value and nothing else is kept.
 // - Text is the freeze's own, from matching/spec/freeze/<uid>.slots.json (the
-//   live page's settled DOM, `reddoor-maint blux freeze`). The email slots carry
-//   the address Cloudflare's obfuscation hid.
+//   live page's settled DOM, `reddoor-maint blux freeze`), with the HTML
+//   entities the freezer keeps (`&amp;`) decoded, so an editor reads `&`.
 // - Images are the live originals on Blux's originals host, checked against the
 //   sha256 in matching/spec/capture/manifest.json before upload. Each carries its
 //   alt text from scripts/seed/alt-text.json. The two images live serves as HTTP
@@ -23,7 +23,8 @@
 //
 // It writes through the Migration API: drafts in the repository's Migration
 // release, published from the Prismic dashboard. `--out` also writes the
-// documents' data as JSON, for the local fixture build (matching/README.md).
+// documents' data as JSON, for the local fixture build
+// (scripts/fixtures/prismic-fixture.mjs).
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -87,6 +88,27 @@ export function templateSlots(template) {
     if (!seen.has(key)) seen.set(key, { key, kind: m[1] === "t" ? "text" : "image" });
   }
   return [...seen.values()];
+}
+
+/** The named entities an HTML serializer writes into text. */
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+
+/**
+ * A freeze slot's text as a person reads it. The freezer records each text
+ * node as it sits in the serialized HTML, entities and all
+ * (`Airport &amp; Regional`), and a Prismic rich-text field holds plain text:
+ * written as it came, an editor would see `&amp;` and the page would render
+ * it double-escaped (from-doc.ts escapes the text again).
+ * @param {string} text
+ */
+export function decodeHtmlText(text) {
+  return text.replace(/&(?:#(\d+)|#x([0-9a-fA-F]+)|(\w+));/g, (whole, dec, hex, name) => {
+    if (dec) return String.fromCodePoint(Number(dec));
+    if (hex) return String.fromCodePoint(parseInt(hex, 16));
+    return Object.hasOwn(ENTITIES, name)
+      ? ENTITIES[/** @type {keyof typeof ENTITIES} */ (name)]
+      : whole;
+  });
 }
 
 /** @param {string} hex */
@@ -184,7 +206,7 @@ export function buildSlots({ template, freeze, assets, film, altText }) {
     if (from.kind !== kind)
       throw new Error(`slot ${key} is ${from.kind} in the freeze, ${kind} here`);
     if (kind === "text") {
-      const text = emails.get(key) ?? from.text ?? "";
+      const text = emails.get(key) ?? decodeHtmlText(from.text ?? "");
       return {
         key,
         kind,

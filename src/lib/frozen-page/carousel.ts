@@ -1,6 +1,9 @@
-// Bring the amenities slider back to life (ported from the-pointe-burbank-poc
+// Bring a frozen slider back to life (ported from the-pointe-burbank-poc
 // src/lib/frozen-page/carousel.ts, where it was built for that site's slider;
-// the Tower's timing below is its own, measured on live).
+// the timing below is the Tower's, measured on its live site). Media Studios
+// has no slider today (carousel.test.ts "this site's artifacts"), so this
+// binds nothing here; it is kept with the shared pipeline (the fleet brief:
+// copy the Tower's pipeline whole).
 //
 // The export IS a carousel; the freeze strips the live site's runtime, so
 // what ships is the settled first frame with two dead arrow buttons. Everything

@@ -6,8 +6,8 @@ import { expect, test } from "@playwright/test";
 // for the worker the page actually requests when the map starts, and expects
 // the server to answer it with 200. It waits on the response, not on a clock.
 //
-// The page is /dev/bands, which is served by the dev server and by a fixtures
-// build (VITE_REDDOOR_GATE_FIXTURES=1), the two builds the gate runs.
+// The page is the frozen home page, whose map band (src/lib/frozen-page/
+// frozen-map.ts) loads MapLibre once the map nears the viewport.
 test(
   "the Burbank map's worker file is requested and served",
   { tag: "@smoke" },
@@ -19,10 +19,9 @@ test(
       const url = new URL(r.url());
       return url.search === "" && /maplibre-gl-worker[^/]*\.mjs$/.test(url.pathname);
     });
-    await page.goto("/dev/bands");
-    // The map is made only after the page runs, and the browser names it only
-    // once it exists, so the tabs below it are what scrolls the load to start.
-    await page.getByRole("group", { name: "Show on the map" }).scrollIntoViewIfNeeded();
+    await page.goto("/");
+    // MapLibre is loaded only when the map's mount nears the viewport.
+    await page.locator("#burbank_map").scrollIntoViewIfNeeded();
     const response = await worker;
     expect(response.status(), response.url()).toBe(200);
     // A 200 alone proves little: a dev server's SPA fallback answers any unknown

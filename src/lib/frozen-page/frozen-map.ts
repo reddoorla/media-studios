@@ -6,7 +6,7 @@
 // Google KmlLayer map has drawn the wrong place since Google retired KML layers
 // (docs/launch-handoff.md), so this draws the same 8 layers from the GeoJSON
 // the band set converted (static/maps/burbank/), with the band set's own
-// config (src/lib/slices/BurbankMap/map-config.ts): tile style, bounds, tabs,
+// config (./map-config.ts, moved here from the band set): tile style, bounds, tabs,
 // theme-token paint. LEDGER: "[patch] the map".
 //
 // The chip and panel wiring is the PoC's (the-tower-burbank-poc
@@ -33,7 +33,7 @@ import {
 
 export const MAP_MOUNT_ID = "burbank_map";
 /** The placemark drawn larger, in the secondary colour: this site's building. */
-export const MAP_HIGHLIGHT = "The Tower";
+export const MAP_HIGHLIGHT = "Media Studios North";
 export const MAP_LABEL = "Map of The Burbank Portfolio and nearby amenities";
 
 /** The legend chips beside the mount, in live's order (one per MAP_TABS entry). */

@@ -363,7 +363,7 @@ describe("Nav — the trigger acknowledges a press", () => {
 describe("Nav — the site's own chrome (site-config)", () => {
   it("names the logo link, so the home link has an accessible name", () => {
     const { getByRole } = render(Nav, {
-      logo: { url: "/brand/the-tower-logo.png", maxWidth: "200px" },
+      logo: { url: "/brand/media-studios-logo.png", maxWidth: "200px" },
     });
     const home = getByRole("link", { name: "Home" }) as HTMLAnchorElement;
     expect(home.getAttribute("href")).toBe("/");

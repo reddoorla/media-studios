@@ -68,21 +68,132 @@ export function addPrivacyLink(html: string): string {
   );
 }
 
-/** The darkened light end of the slate grounds behind white text:
- *  `--color-stone-deep` (#767470), white on it 4.66:1 (the operator, 12-10:
- *  decisions/2026-12-10-2227-p1-145-tower-contrast-and-deletes.md). */
-export const STONE_DEEP = "rgb(118, 116, 112)";
+/**
+ * Live's nav links are `/#1`, `/#4`, … and its script scrolls the home page to
+ * the matching band, from any page. The freeze wrote them as same-page
+ * `#page-block-N`, which on a building page points at that page's own bands
+ * (or nowhere). Point them at the home page's band, so they work from every
+ * page and without JS. LEDGER "[patch] nav anchors".
+ */
+export function homeNavAnchors(html: string): string {
+  return html.replace(
+    /(<a class="navigation0ullia data-hashlink" href=")#(page-block-\d+")/g,
+    "$1/#$2",
+  );
+}
 
 /**
- * The three slate-to-stone grounds (bands 0, 3 and 5) carry white text, and
- * their stone end (#afada8 / #adaba6) gives white 2.24:1 to 2.29:1. Darken only
- * that end, only on the slate grounds (which are the only ones under white
- * text). LEDGER "[a11y] gradient grounds".
+ * The nav's "Buildings" item opens its five links only from live's script (a
+ * hover or a tap on a bare `<div>`), so without JS they cannot be reached, and
+ * with it a keyboard never could. Make the trigger focusable: FROZEN_ENHANCE_CSS
+ * opens the list on hover and while focus is inside it, as live's hover does.
+ * LEDGER "[patch] nav anchors".
  */
-export function darkenInkGrounds(html: string): string {
+export function focusableSubnav(html: string): string {
   return html.replace(
-    /linear-gradient\((\d+deg), rgb\(82, 102, 126\) 0%, rgb\(17[35], 17[13], 16[68]\) 100%\)/g,
-    (_, angle: string) => `linear-gradient(${angle}, rgb(82, 102, 126) 0%, ${STONE_DEEP} 100%)`,
+    /<div class="navigation0ullia" data-subnav-target="(\d+)">/g,
+    '<div class="navigation0ullia" data-subnav-target="$1" tabindex="0">',
+  );
+}
+
+/**
+ * The freeze kept live's Google Fonts `<link>` in the body. Montserrat is
+ * self-hosted (src/app.css, static/fonts), so the page must ask Google for
+ * nothing (the fleet brief's done-when 1). LEDGER "[patch] no third-party
+ * hosts".
+ */
+export function dropGoogleFonts(html: string): string {
+  return html.replace(/<link\b[^>]*href="https:\/\/fonts\.googleapis\.com\/[^"]*"[^>]*>/g, "");
+}
+
+/**
+ * The freeze kept live's dead Google map as it renders: a grey ground holding
+ * Google's error box, whose icon is an `<img>` on maps.gstatic.com. Empty the
+ * mount, as the Tower's is, so no request goes to Google and MapLibre draws
+ * into a clean container (frozen-map.ts). The error's two text slots stay in
+ * the document, unrendered. LEDGER "[patch] the map".
+ */
+export function emptyMapMount(html: string): string {
+  return html.replace(
+    /(<div id="burbank_map"[^>]*>)<div style="[^"]*"><div class="gm-err-container">[\s\S]*?<div class="gm-err-message">[^<]*<\/div><\/div><\/div><\/div><\/div>/,
+    "$1</div>",
+  );
+}
+
+/** WCAG relative luminance of an sRGB colour. */
+export function luminance([r, g, b]: readonly number[]): number {
+  const f = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
+}
+
+/** White text's contrast ratio on an sRGB colour. */
+export const whiteOn = (rgb: readonly number[]): number => 1.05 / (luminance(rgb) + 0.05);
+
+/**
+ * The colour with the same hue and saturation, darkened in 0.5% lightness steps
+ * until white text on it reaches 4.5:1. A colour that already does is returned
+ * as it is.
+ */
+export function darkenForWhite(rgb: readonly number[]): number[] {
+  const [r, g, b] = rgb.map((v) => v / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let l = (max + min) / 2;
+  const d = max - min;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+  }
+  h = (h * 60 + 360) % 360;
+  const toRgb = (light: number) => {
+    const c = (1 - Math.abs(2 * light - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = light - c / 2;
+    const [r1, g1, b1] =
+      h < 60
+        ? [c, x, 0]
+        : h < 120
+          ? [x, c, 0]
+          : h < 180
+            ? [0, c, x]
+            : h < 240
+              ? [0, x, c]
+              : h < 300
+                ? [x, 0, c]
+                : [c, 0, x];
+    return [r1, g1, b1].map((v) => Math.round((v + m) * 255));
+  };
+  let out = [...rgb];
+  while (whiteOn(out) < 4.5 && l > 0) {
+    l = Math.max(0, l - 0.005);
+    out = toRgb(l);
+  }
+  return out;
+}
+
+/**
+ * Every band ground on this site is a vertical gradient behind white text,
+ * and most are pale: white on them falls to 1.36:1 (the specifications bands'
+ * #cce0ee end). The 12-10 answer, for the Tower's grounds: darken the light
+ * end (decisions/2026-12-10-2227-p1-145-tower-contrast-and-deletes.md in the
+ * home base). Here both ends are often light, so each stop is darkened, hue
+ * and saturation kept, just far enough for white to reach 4.5:1; a stop that
+ * already clears it is left as live has it. LEDGER "[a11y] gradient grounds".
+ */
+export function darkenLightGrounds(html: string): string {
+  return html.replace(/linear-gradient\((?:[^()]|\([^()]*\))*\)/g, (gradient) =>
+    gradient.replace(/rgb\((\d+), (\d+), (\d+)\)/g, (stop, r: string, g: string, b: string) => {
+      const rgb = [+r, +g, +b];
+      if (whiteOn(rgb) >= 4.5) return stop;
+      const [r2, g2, b2] = darkenForWhite(rgb);
+      return `rgb(${r2}, ${g2}, ${b2})`;
+    }),
   );
 }
 
@@ -112,23 +223,27 @@ export function markMainLandmark(html: string): string {
 
 /**
  * The freeze caught the mobile menu button with the builder's script-set
- * inline position (`right:90px; top:50%; margin-top:-10px`): 70px left of
- * live's, over the logo at 320, and with the menu open the close X dropped to
- * mid-screen. Live's served markup has `right: 20px` (matching/spec/capture).
+ * inline position (`right:82px`): 78px left of live's. Live's served markup
+ * has `right: 4px` (matching/spec/capture), and at 390 live's script leaves
+ * it at `right: 4px; top: 50%; margin-top: -10px` (measured 2026-12-15).
  */
 export function fixMenuButton(html: string): string {
   return html.replace(
-    /(<div id="navigation0-menu" class="navigation0-menu" style=")right: 90px; top: 50%; margin-top: -10px;(")/,
-    "$1right: 20px;$2",
+    /(<div id="navigation0-menu" class="navigation0-menu" style=")right: 82px;( top: 50%; margin-top: -10px;")/,
+    "$1right: 4px;$2",
   );
 }
 
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
+  dropGoogleFonts,
+  emptyMapMount,
   rewriteCfEmails,
   fixMenuButton,
   nameMenuToggle,
-  darkenInkGrounds,
+  homeNavAnchors,
+  focusableSubnav,
+  darkenLightGrounds,
   namePortfolioLink,
   addPrivacyLink,
   markMainLandmark,
@@ -145,54 +260,53 @@ export function enhanceFrozenHtml(html: string): string {
  *   elements — FrozenPage's hydration adds `wait` only to elements below the
  *   viewport (above-fold content never flashes) and swaps to `run` on
  *   intersection. No-JS and reduced-motion users keep the force-visible page.
- * - `scroll-margin-top`: anchor targets clear the fixed nav — 100px,
- *   matching the original's measured landing gap exactly.
+ * - `scroll-margin-top`: anchor targets clear the fixed 70px nav. Live lands
+ *   its bands 68px down (measured 2026-12-15, "Amenities" at 1280), under
+ *   the nav's last 2px; 70px clears it.
  * - `scroll-behavior`: smooth native anchor scrolling, motion-gated.
  */
 export const FROZEN_ENHANCE_CSS = [
   ".block-effects.rd-fx-wait{opacity:0!important;transform:translateY(18px)!important;transition:none!important}",
   ".block-effects.rd-fx-run{opacity:1!important;transform:none!important;transition:opacity .65s cubic-bezier(.2,.55,.88,.95),transform .65s cubic-bezier(.2,.55,.88,.95)!important}",
-  '[id^="page-block-"]{scroll-margin-top:100px}',
+  '[id^="page-block-"]{scroll-margin-top:70px}',
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
-  // jumps by 100px. Live has neither: the gutter narrowed every column by 15px
-  // where scrollbars overlay (the matching gate's 834 run wrapped band 9's
-  // logos), and the padding stacked on the scroll-margin above, landing every
-  // nav anchor 200px down. Tailwind's preflight also sets `line-height:1.5`
-  // on html, which every line box with an inline-block in it (the divider
-  // rules) inherits: 25px instead of live's 20px, a 5px drift per divider
-  // (the gate's band 9 at 900). Unlayered, so it beats `@layer base`.
+  // jumps by 100px. Live has neither: the gutter narrows every column by 15px
+  // where scrollbars overlay, and the padding stacks on the scroll-margin
+  // above. Tailwind's preflight also sets `line-height:1.5` on html, which
+  // every line box with an inline-block in it inherits (live: `normal`).
+  // Unlayered, so it beats `@layer base`.
   "html{scrollbar-gutter:auto;scroll-padding-top:0;line-height:normal}",
-  // The skip link's target clears the fixed 100px nav (review round 2).
-  "#page-content{scroll-margin-top:100px}",
+  // The skip link's target clears the fixed 70px nav.
+  "#page-content{scroll-margin-top:70px}",
+  // Live's script pads the page by its nav's height when the page loads: the
+  // freeze baked the desktop 70px into `.frozen-root`, but at 800px and
+  // narrower the bar is 40px (measured on live 2026-12-15 at 320 to 800; 70.4
+  // from 801), so every phone page sat 30px low with a white strip over the
+  // hero. Anchors clear the 40px bar there too.
+  '@media (max-width:800px){.frozen-root{padding-top:40px!important}#page-content,[id^="page-block-"]{scroll-margin-top:40px}}',
   // Live's script moves the menu button to the top corner when the menu
-  // opens (`top:40px; margin-top:0`); the checkbox's checked state does it
-  // here, with or without JS. Otherwise the close X sat mid-screen.
-  "#navigation0-menuicon:checked~.navigation0-menu{top:40px;margin-top:0}",
+  // opens (`top:10px; margin-top:0`, measured at 390); the checkbox's checked
+  // state does it here, with or without JS.
+  "#navigation0-menuicon:checked~.navigation0-menu{top:10px;margin-top:0}",
   // Keyboard focus that shows. Above 800px the menu checkbox is hidden with
   // its menu, so it leaves the tab order instead of being an invisible stop;
-  // below, its focus rings the menu button. The slider arrows' `outline:none`
-  // hid their focus. (Live has the same gaps: review round 1, lens 2.)
+  // below, its focus rings the menu button. The Buildings trigger is
+  // focusable here (enhance.ts `focusableSubnav`) and rings the same way.
   "@media not all and (max-width:800px){#navigation0-menuicon{display:none}}",
-  "#navigation0-menuicon:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline:2px solid #1e3c52;outline-offset:6px}",
-  "#page-block-4-item-1-left:focus-visible,#page-block-4-item-1-right:focus-visible{outline:2px solid #1e3c52!important;outline-offset:2px;box-shadow:0 0 0 4px #fff}",
-  // Live hides the slider arrows when the page loads at 652px or narrower and
-  // the slides advance on their own. Here the slides do not advance under
-  // reduced motion, so for those visitors the arrows stay: without them
-  // slides 2 and 3 would be out of reach.
-  "@media (max-width:652px) and (prefers-reduced-motion:no-preference){#page-block-4-item-1-left,#page-block-4-item-1-right{display:none}}",
-  // Kept for reduced motion, the arrows must not sit on the slide's text: at
-  // 600px and below the slide stacks its photograph (two-thirds of the
-  // slider's width tall) over the text, and the arrows' inline `top:50%` put
-  // them on the eyebrow rule and the copy (review round 2, lens 2). They are
-  // centred on the photograph instead; a margin percentage is of the width.
-  "@media (max-width:600px) and (prefers-reduced-motion:reduce){#page-block-4-item-1-left,#page-block-4-item-1-right{top:0!important;margin-top:calc(33.333% - 16px)!important}}",
+  "#navigation0-menuicon:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline:2px solid #004f73;outline-offset:6px}",
+  "[data-subnav-target]:focus-visible{outline:2px solid #004f73;outline-offset:4px}",
+  // The Buildings list. Live's script shows it on hover under the trigger
+  // (desktop, measured at 1280 and 900: the trigger's left edge, its bottom,
+  // on the list's white ground) and, in the open mobile menu, as a static
+  // list under "Buildings". Here hover and focus inside the item open it, so
+  // it works without JS and from the keyboard. `!important` beats the
+  // freeze's inline `display:none`.
+  ".navigation0h-d .navigation0ulli:hover>.navigation0-subHolder,.navigation0h-d .navigation0ulli:focus-within>.navigation0-subHolder{display:inline-block!important;position:absolute;z-index:10;left:10px;top:calc(100% - 10px);min-width:75px}",
+  "@media (max-width:800px){.navigation0h-d .navigation0ulli:hover>.navigation0-subHolder,.navigation0h-d .navigation0ulli:focus-within>.navigation0-subHolder{display:block!important;position:static}}",
   // In the open mobile menu live's script swaps the links to their `-m`
   // classes (weight 400, 20px padding, no margin); give the frozen links the
-  // same styles at the stylesheet's own mobile breakpoint.
-  // The closed mobile bar's logo link: live's runtime gives it the `-m`
-  // classes on load (padding 20px, no margin), which the frozen markup lacks,
-  // so the logo sat 10px left and 4px low of live's in a 73px bar for live's
-  // 64 (review round 2, lens 2).
+  // same styles at the stylesheet's own mobile breakpoint. The closed mobile
+  // bar's logo link likewise.
   ".navigation0h-m .navigation0ullia{padding:20px;margin:0;display:block}.navigation0h-m .navigation0ulli{display:block;white-space:normal;list-style-type:none}",
   "@media (max-width:800px){.navigation0h-d .navigation0ullia{font-weight:400;padding:20px;margin:0;border:0}.navigation0h-d .navigation0ulli{display:block;white-space:normal}}",
   // Tailwind's preflight (`@layer base`) restyles every element the template's
@@ -200,14 +314,10 @@ export const FROZEN_ENHANCE_CSS = [
   // margins, link underlines, block images. Live has none of it. The order
   // statement puts this layer after Tailwind's four even though this style
   // lands before app.css in the head (layers rank by first mention), so it
-  // outranks preflight, and it reverts each
-  // property to the browser's default inside the frozen page only; the
-  // template's own CSS is unlayered and still wins over it.
+  // outranks preflight, and it reverts each property to the browser's
+  // default inside the frozen page only; the template's own CSS is unlayered
+  // and still wins over it.
   "@layer properties,theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root *,.frozen-root ::before,.frozen-root ::after{all:revert}}",
-  // The four eyebrow titles (`.text11`) name live's Typekit family `ysxc`,
-  // which is Montserrat SemiBold. Without this face they fell back to the
-  // system sans-serif. Same self-hosted file as Montserrat (app.css).
-  '@font-face{font-family:ysxc;font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/montserrat-latin.woff2") format("woff2")}',
   "@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}",
   // Map legend plus/minus glyph: the live CSS centers the horizontal bar at
   // 50% of the chip but hardcodes the vertical bar at top:10px (and the active
@@ -216,33 +326,15 @@ export const FROZEN_ENHANCE_CSS = [
   // original .25s transition still animates the plus→minus collapse.
   ".map_icon_plusm:before{top:calc(50% - 7px);height:14px}",
   '.map_icon[data-clicked="1"] .map_icon_plusm:before{top:50%;height:0}',
-  // P1-90: two places the page was wider than the screen. Both are faithful to
-  // the original site, which overflows the same way.
-  // 1. The desktop nav (above 800px) splits its row into equal thirds, and the
-  //    right third's four nowrap links need 363px, so the last link runs past
-  //    the edge in a band of widths (the Tower's live page, 12-14: up to 14px
-  //    from 810 to 990px; matching/LEDGER.md "[patch] headlines").
-  //    Let that third keep its content's width; the empty centre third gives
-  //    way. The links move left by up to 25px in that band (2px at 1100);
-  //    from about 1110px, where a third is wide enough, nothing moves.
-  ".navigation0row>.navigation0right{min-width:max-content}",
-  // 2. Above 700px `.text2` is 70px, and the third line, "beautiful" (5.94em,
-  //    416px), starts about 55% of the way across the screen, so from 701 to
-  //    about 930px it ran past the edge (838px at 768). 7.2vw keeps the word
-  //    on screen with room for a 15px scrollbar, and is 70px from 973px up, so
-  //    wider screens are untouched. Sized for "beautiful": a longer word put in
-  //    this Prismic slot would need a smaller factor. Limited to the range where
-  //    `.text2` is 70px, so the 40px phone size is never enlarged.
-  "@media not all and (max-width:700px){#page-block-5-item-1 .text2{font-size:min(70px,7.2vw)}}",
-  // 3. The same 70px `.text2` in the amenities band's left column ("CREATIVE.
-  //    / MODERN. / INNOVATIVE"): "INNOVATIVE" (452px at 70px) ran past its
-  //    column and under the panel beside it from 701 to 980px, up to 126px at
-  //    710, as on live (review round 1, lens 2). The column is about 0.46 of
-  //    the screen, so the largest size that fits at every width is 7.12vw;
-  //    7vw leaves room for the fixed letter-spacing and is 70px from 1000px.
-  "@media not all and (max-width:700px){#page-block-4-item-0-item-0 .text2{font-size:min(70px,7vw)}}",
-  // The map's inactive legend chips: live is white on #919fad, 2.70:1, under AA
-  // for 14px text. The band set's slate (#52667e, 5.90:1), as the native build
-  // had it. The active chip keeps live's #4b4b6e on white. LEDGER "[a11y]".
-  '.map_icon:not([data-clicked="1"]){background-color:#52667e}',
+  // The map's inactive legend chips: live is white on #919fad, 2.70:1, under
+  // AA for 14px text. The same blue-grey darkened to #667789, white on it
+  // 4.60:1 (the 12-10 answer: darken the light end). The active chip keeps
+  // live's #4b4b6e on white. LEDGER "[a11y] map chips".
+  '.map_icon:not([data-clicked="1"]){background-color:#667789}',
+  // Two text colours on white under AA, as live has them: the links' #98abb9
+  // (2.37:1; the map list's seven "Visit Website" links) and the building
+  // pages' `.text6` #4b9fb4 (3.04:1). Each darkened, hue kept, to the first
+  // shade at 4.5:1 (enhance.ts `darkenForWhite`). LEDGER "[a11y] text colours".
+  "#page-content a.links{color:#607a8d}",
+  ".text6{color:#3c7f90}",
 ].join("");

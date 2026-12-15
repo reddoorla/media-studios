@@ -1,3 +1,4 @@
+import { frozenArtifacts } from "$lib/frozen-page/artifacts";
 import { isNetlifyMirrorHost } from "$lib/indexability";
 import { PRIVACY_PATH, PRIVACY_POLICY_DRAFT } from "$lib/privacy/policy";
 import { createClient, isPlaceholderRepo } from "$lib/prismicio";
@@ -25,16 +26,20 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
   // Prismic query per request building a list it would throw away.
   const mirror = isNetlifyMirrorHost(url.hostname);
 
-  // One entry per page document ("home" renders at "/"). Empty on an
-  // unconfigured starter so the route works before Prismic is wired.
+  // One entry per published `frozen_page` document that has a committed
+  // template ("home" renders at "/"); every page of this site is frozen, and
+  // a document with no template is not served. Empty on an unconfigured
+  // starter so the route works before Prismic is wired.
   type Entry = { path: string; lastmod?: string };
   const pageEntries: Entry[] =
     mirror || isPlaceholderRepo
       ? []
-      : (await createClient({ fetch }).getAllByType("page")).map((page) => ({
-          path: page.uid === "home" ? "/" : `/${page.uid}`,
-          lastmod: new Date(page.last_publication_date ?? Date.now()).toISOString(),
-        }));
+      : (await createClient({ fetch }).getAllByType("frozen_page"))
+          .filter((page) => page.uid && Object.hasOwn(frozenArtifacts, page.uid))
+          .map((page) => ({
+            path: page.uid === "home" ? "/" : `/${page.uid}`,
+            lastmod: new Date(page.last_publication_date ?? Date.now()).toISOString(),
+          }));
 
   // A static route carries no <lastmod>. While this was prerendered, build time
   // stood in for it; rendered per request, "now" would claim the page changed on

@@ -237,7 +237,7 @@ describe("deriveBuildServices", () => {
 
 describe("openFreeMap", () => {
   const MAP_CONFIG = src(
-    "src/lib/slices/BurbankMap/map-config.ts",
+    "src/lib/frozen-page/map-config.ts",
     `export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/positron";`,
   );
   const CSP_WITH_TILES = { ...CSP, "connect-src": ["self", "https://tiles.openfreemap.org"] };
@@ -256,7 +256,7 @@ describe("openFreeMap", () => {
 
   it("does not list it from a comment that names the host", () => {
     const commented = src(
-      "src/lib/slices/BurbankMap/map-config.ts",
+      "src/lib/frozen-page/map-config.ts",
       `// was https://tiles.openfreemap.org/styles/positron\nexport const X = 1;`,
     );
     expect(derive([commented], CSP_WITH_TILES).openFreeMap).toBe(false);

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { hydrateCarousels, FADE_MS, AUTO_MS, READY_CAP_MS } from "./carousel";
-import template from "./frozen/home.html?raw";
+import { frozenArtifacts } from "./artifacts";
 
 // The freeze's own shape, reproduced exactly: an active slide carrying
 // display:block/opacity:1 and inactive ones carrying display:none/opacity:0,
@@ -512,40 +512,12 @@ describe("under prefers-reduced-motion", () => {
   });
 });
 
-describe("the artifact the hydration depends on", () => {
-  // The Tower's one live slider: the amenities band's three slides
-  // (`#page-block-4-item-1`), with its two arrow buttons. If a re-freeze
-  // renames these, hydrateCarousels silently binds nothing, so the shape is
-  // asserted against the real committed template.
-  const region = () =>
-    template.slice(
-      template.indexOf('<div id="page-block-4-item-1"'),
-      template.indexOf('id="page-block-4-item-1-left"'),
-    );
-  const slideTags = () => [
-    ...region().matchAll(/<div class="block-subcontent cagriditem top grid-1 "([^>]*)>/g),
-  ];
-
-  it("ships three amenity slides and both arrow buttons", () => {
-    expect(region()).toContain("caslider");
-    expect(slideTags()).toHaveLength(3);
-    expect(template).toContain('id="page-block-4-item-1-left"');
-    expect(template).toContain('id="page-block-4-item-1-right"');
-  });
-
-  it("settles exactly one slide visible, the rest display:none", () => {
-    const styles = slideTags().map((m) => m[1]);
-    expect(styles.filter((s) => /display:block/.test(s))).toHaveLength(1);
-    expect(styles.filter((s) => /display:none/.test(s))).toHaveLength(2);
-  });
-
-  it("parks its hidden slides off to the left, which is why they must be moved", () => {
-    // The premise of `show()`'s transform handling. If a re-freeze ever settles
-    // with every slide at 0%, restoring the parked value becomes a no-op and
-    // this test says so before anyone concludes the transform code is dead.
-    const transforms = slideTags().map((m) =>
-      (/transform:\s*(translateX\([^)]*\))/.exec(m[1])?.[1] ?? "").replace(/\s/g, ""),
-    );
-    expect(transforms).toEqual(["translateX(0%)", "translateX(-100%)", "translateX(-200%)"]);
+describe("this site's artifacts", () => {
+  // Media Studios has no slider (the Tower's amenities slider has no
+  // counterpart here): no page carries a `.caslider`, so hydrateCarousels
+  // binds nothing. If a re-freeze ever brings one, this says so, and the
+  // slider's own timing must be measured on live before it is trusted.
+  it.each(Object.entries(frozenArtifacts))("%s has no slider", (_, art) => {
+    expect(art.template).not.toContain("caslider");
   });
 });
