@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_MEDIA, type SlotValue } from "./substitute";
 import { frozenArtifacts } from "./artifacts";
-import { renderFrozen } from "./enhance";
+import { enhanceFrozenHtml, renderFrozen } from "./enhance";
 import { readFileSync } from "node:fs";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
@@ -167,11 +167,39 @@ describe("substitute — decorative images", () => {
       );
       const doc = new DOMParser().parseFromString(renderFrozen(template, values), "text/html");
       expect([...doc.querySelectorAll('[role="img"] a')].length, uid).toBe(0);
+      // Exactly the named backgrounds that hold a link get their alt on an
+      // empty child beside it (1 on home: the hero under its play button; 2 on
+      // a building: its two tiles). Counted from the repaired template's own DOM, so a
+      // looser link test (any later link) or a stricter one shows here.
+      const tpl = new DOMParser().parseFromString(enhanceFrozenHtml(template), "text/html");
+      const holders = [...tpl.querySelectorAll<HTMLElement>("[style*='url(⟦i:']")].filter(
+        (el) => !DECORATIVE_MEDIA.has(el.dataset.media ?? "") && el.querySelector("a"),
+      );
+      expect(holders.length, uid).toBe(uid === "home" ? 1 : 2);
+      expect(doc.querySelectorAll('span[role="img"]').length, uid).toBe(holders.length);
       // The alt is kept, on an empty child beside the link.
       if (uid !== "home") continue;
       expect(
         doc.querySelector('#page-block-0 > span[role="img"]')?.getAttribute("aria-label"),
       ).toBe("Alt");
+    }
+  });
+
+  it("names each building once on home: its tile's link, not its drawn name as well", () => {
+    const values = new Map<string, SlotValue>(
+      tags
+        .filter((t) => t.uid === "home")
+        .map((t) => [t.key, { url: "https://x/i.png", alt: "Alt" }]),
+    );
+    const doc = new DOMParser().parseFromString(
+      renderFrozen(frozenArtifacts.home!.template, values),
+      "text/html",
+    );
+    const tiles = [...doc.querySelectorAll<HTMLAnchorElement>('a.rd-datalink[href^="/"]')];
+    expect(tiles).toHaveLength(5);
+    for (const a of tiles) {
+      expect(a.getAttribute("aria-label"), a.href).toBeTruthy();
+      expect(a.parentElement!.querySelectorAll('[role="img"]'), a.href).toHaveLength(0);
     }
   });
 
@@ -188,21 +216,41 @@ describe("substitute — live's image crops", () => {
   const hero = frozenArtifacts["2233-ontario"]!.template.match(
     /<[a-z][^>]*data-opt="crop:1920x1000x0x0"[^>]*url\(⟦i:([^⟧]+)⟧\)[^>]*>/,
   )!;
-  const out = (url: string) => substitute(hero[0], new Map([[hero[1]!, { url }]]));
+  const out = (url: string, width?: number, height?: number) =>
+    substitute(hero[0], new Map([[hero[1]!, { url, width, height }]]));
 
-  it("crops 2233 Ontario's hero as live serves it", () => {
-    expect(out("https://images.prismic.io/r/hero.jpg?auto=format,compress")).toContain(
+  it("crops 2233 Ontario's published hero (1920x1080) as live serves it", () => {
+    expect(out("https://images.prismic.io/r/hero.jpg?auto=format,compress", 1920, 1080)).toContain(
       "hero.jpg?auto=format,compress&amp;rect=0,0,1920,1000",
     );
   });
 
-  it("replaces a crop the URL already carries", () => {
-    const html = out("https://images.prismic.io/r/hero.jpg?rect=0,0,10,10&w=5");
-    expect(html).toContain("hero.jpg?w=5&amp;rect=0,0,1920,1000");
-    expect(html).not.toContain("rect=0,0,10,10");
+  it("scales the crop to a larger photo an editor puts in its place", () => {
+    // The same share of the width from the same corner: 4908/1920 of 1920x1000.
+    expect(out("https://images.prismic.io/r/big.jpg?auto=format", 4908, 2761)).toContain(
+      "big.jpg?auto=format&amp;rect=0,0,4908,2556",
+    );
+  });
+
+  it("keeps a crop the editor made in Prismic", () => {
+    const html = out(
+      "https://images.prismic.io/r/hero.jpg?rect=10,20,300,200&w=300&h=200",
+      1920,
+      1080,
+    );
+    expect(html).toContain("hero.jpg?rect=10,20,300,200&amp;w=300&amp;h=200')");
+    expect(html).not.toContain("1920,1000");
+  });
+
+  it("leaves the photo uncropped when its size is unknown or the crop does not fit", () => {
+    expect(out("https://images.prismic.io/r/a.jpg", undefined, undefined)).not.toContain("rect=");
+    // A wide strip: 1920/1920 of its width is 1000 tall, but it is 600 tall.
+    expect(out("https://images.prismic.io/r/strip.jpg", 1920, 600)).not.toContain("rect=");
   });
 
   it("leaves an image on any other host as it is", () => {
-    expect(out("https://example.com/hero.jpg")).toContain("url('https://example.com/hero.jpg')");
+    expect(out("https://example.com/hero.jpg", 1920, 1080)).toContain(
+      "url('https://example.com/hero.jpg')",
+    );
   });
 });

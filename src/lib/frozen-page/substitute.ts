@@ -13,6 +13,9 @@ export interface SlotValue {
   url?: string;
   /** For image slots — the Prismic image's alt text; empty means decorative. */
   alt?: string;
+  /** For image slots — the Prismic image's real size, which scales live's crop. */
+  width?: number;
+  height?: number;
 }
 
 const TEXT_RE = /⟦t:([^⟧]+)⟧/g;
@@ -29,9 +32,9 @@ export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
  * alt, so an editor cannot clear it to mark one decorative; the record decides.
  * Each frozen tag names its media file in `data-media` (review round 1: the
  * Tower's slot-key list covered five of this site's images). The ids are
- * `decorative-media.json`, generated from the record so the record itself
- * (titles, review notes) never ships to the browser (review round 2); a test
- * keeps the two in step.
+ * `decorative-media.json`, a hand-kept copy of the record's decorative ids, so
+ * the record itself (titles, review notes) never ships to the browser (review
+ * round 2); a test fails when the two differ.
  */
 export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set(decorativeMedia);
 
@@ -103,27 +106,58 @@ function cssUrl(url: string | undefined): string {
   );
 }
 
+interface Crop {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** The width of the image the crop's pixels are counted in. */
+  ref: number;
+}
+
 /**
  * Live's builder crops some images before it serves them: the tag says so in
- * `data-opt="crop:<w>x<h>x<x>x<y>"` (2233 Ontario's hero: the top 1920x1000 of
- * a 1920x1080 photo), and the page frames that crop. Prismic's image CDN takes
- * the same crop as `rect=<x>,<y>,<w>,<h>` (review round 2, lens B: without it
+ * `data-opt="crop:<w>x<h>x<x>x<y>"`, counted in pixels of the `data-size`-wide
+ * image it cropped (2233 Ontario's hero: the top 1920x1000 of the 1920x1080
+ * photo), and the page frames that crop (review round 2, lens B: without it
  * the hero showed 8% more width and the building looked smaller).
  */
-function cropsOf(template: string): Map<string, string> {
-  const crops = new Map<string, string>();
+function cropsOf(template: string): Map<string, Crop> {
+  const crops = new Map<string, Crop>();
   for (const m of template.matchAll(BG_TAG_RE)) {
     const c = /\bdata-opt="crop:(\d+)x(\d+)x(\d+)x(\d+)"/.exec(m[0]);
-    if (c) crops.set(m[3]!, `${c[3]},${c[4]},${c[1]},${c[2]}`);
+    if (!c) continue;
+    const [w, h, x, y] = c.slice(1, 5).map(Number) as [number, number, number, number];
+    const ref = Number(/\bdata-size="(\d+)"/.exec(m[0])?.[1] ?? x + w);
+    crops.set(m[3]!, { x, y, w, h, ref });
   }
   return crops;
 }
 
-/** The url with Prismic's `rect` crop, on Prismic's image host only. */
-function withCrop(url: string | undefined, rect: string | undefined): string | undefined {
-  if (!url || !rect || !/^https:\/\/images\.prismic\.io\//.test(url)) return url;
-  const bare = url.replace(/([?&])rect=[^&]*&?/, "$1").replace(/[?&]$/, "");
-  return `${bare}${bare.includes("?") ? "&" : "?"}rect=${rect}`;
+/**
+ * The url with live's crop as Prismic's `rect=<x>,<y>,<w>,<h>`, scaled to the
+ * image the slot holds now, so an editor's new photo is framed as live frames
+ * the old one: the same share of its width, from the same corner. Left as it
+ * is on any other host, when the url already carries a `rect` (the editor's
+ * own crop in Prismic wins), when the image's size is unknown, or when the
+ * scaled crop would not fit inside it (review round 3: a fixed rect showed the
+ * top-left corner of a larger photo, and replaced the editor's crop).
+ */
+function withCrop(value: SlotValue | undefined, crop: Crop | undefined): string | undefined {
+  const url = value?.url;
+  if (!url || !crop || !/^https:\/\/images\.prismic\.io\//.test(url)) return url;
+  if (/[?&]rect=/.test(url)) return url;
+  const { width, height } = value;
+  if (!width || !height || !crop.ref) return url;
+  const k = width / crop.ref;
+  const [x, y, w, h] = [crop.x, crop.y, crop.w, crop.h].map((n) => Math.round(n * k)) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  if (w < 1 || h < 1 || x + w > width || y + h > height) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}rect=${x},${y},${w},${h}`;
 }
 
 /**
@@ -137,8 +171,7 @@ export function substitute(template: string, values: Map<string, SlotValue>): st
     .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
     .replace(
       IMG_URL_RE,
-      (_, key: string) =>
-        `url('${escapeAttr(cssUrl(withCrop(values.get(key)?.url, crops.get(key))))}')`,
+      (_, key: string) => `url('${escapeAttr(cssUrl(withCrop(values.get(key), crops.get(key))))}')`,
     )
     .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)));
 }

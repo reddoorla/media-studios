@@ -151,32 +151,37 @@
   "8797861f-1c0a-4152-8e3a-2cc43512dee8.png": {
     "title": "3100-stacked.png",
     "alt": "3100 Thornton",
-    "decorative": false,
-    "clientReview": true
+    "decorative": true,
+    "clientReview": true,
+    "note": "The building's name drawn, inside its tile's link on home, which already names the building: silent, so a screen reader hears the name once (review round 3, lens B)."
   },
   "0517bb40-2415-4829-afd5-1552eff63ba3.png": {
     "title": "2255-stacked.png",
     "alt": "2255 Ontario",
-    "decorative": false,
-    "clientReview": true
+    "decorative": true,
+    "clientReview": true,
+    "note": "The building's name drawn, inside its tile's link on home, which already names the building: silent, so a screen reader hears the name once (review round 3, lens B)."
   },
   "7aa0e803-c8a0-48c5-a5c9-d1ef0b1b4ae9.png": {
     "title": "2233-stacked.png",
     "alt": "2233 Ontario",
-    "decorative": false,
-    "clientReview": true
+    "decorative": true,
+    "clientReview": true,
+    "note": "The building's name drawn, inside its tile's link on home, which already names the building: silent, so a screen reader hears the name once (review round 3, lens B)."
   },
   "645ae29b-0e06-413b-a540-e727d14d276e.png": {
     "title": "3333-stacked.png",
     "alt": "3333 Empire",
-    "decorative": false,
-    "clientReview": true
+    "decorative": true,
+    "clientReview": true,
+    "note": "The building's name drawn, inside its tile's link on home, which already names the building: silent, so a screen reader hears the name once (review round 3, lens B)."
   },
   "50dd1f88-cd17-4194-b217-efcf771b1c8b.png": {
     "title": "3355-stacked.png",
     "alt": "3355 Empire",
-    "decorative": false,
-    "clientReview": true
+    "decorative": true,
+    "clientReview": true,
+    "note": "The building's name drawn, inside its tile's link on home, which already names the building: silent, so a screen reader hears the name once (review round 3, lens B)."
   },
   "4f32e392-48ff-4ce8-ba60-7cb76985dbe2.jpg": {
     "title": "3100_Thornton_Ave-Burbank-001_cropped.jpg",

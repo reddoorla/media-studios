@@ -197,3 +197,62 @@ test("the open phone menu's links fill their rows and the page stays put, as liv
   await page.waitForTimeout(300);
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
+
+test("the Buildings list's rows stay put on hover, as live's do", async ({ page }) => {
+  await open(page, 1280, "/3100-thornton");
+  await page.locator("nav .navigation0h-d [data-subnav-target]").first().hover();
+  const links = page.locator("nav .navigation0h-d .navigation0-subHolder a");
+  // The row under the hovered one: a border dropped on hover lifts it.
+  const nextTop = () =>
+    links.nth(1).evaluate((a) => {
+      const range = document.createRange();
+      range.selectNodeContents(a);
+      return range.getBoundingClientRect().top;
+    });
+  const before = await nextTop();
+  await links.first().hover();
+  expect(await nextTop()).toBe(before);
+});
+
+test("the open phone menu's rows draw no rule on hover, as live's do", async ({ page }) => {
+  await open(page, 390, "/");
+  await page.locator("#navigation0-menu label").click();
+  const row = page.locator("nav .navigation0h-d a.data-hashlink").first();
+  await row.hover();
+  const rule = await row.evaluate((a) => ({
+    border: getComputedStyle(a).borderBottomWidth,
+    before: getComputedStyle(a, "::before").content,
+  }));
+  expect(rule).toEqual({ border: "0px", before: "none" });
+});
+
+test("a tile's focus ring shows a white ring inside its dark one, so it shows on a dark caption", async ({
+  page,
+}) => {
+  await open(page, 1280, "/2233-ontario");
+  const tile = page.locator('a.rd-datalink[href="/3333-empire"]');
+  await page.keyboard.press("Tab");
+  await tile.focus();
+  const shadow = await tile.evaluate((a) => getComputedStyle(a).boxShadow);
+  // Two inset rings, dark then white beneath it, inside the white outline.
+  expect(shadow).toMatch(/rgb\(0, 79, 115\)[^,]*inset.*rgb\(255, 255, 255\)[^,]*inset/);
+});
+
+test.describe("with motion allowed", () => {
+  // The shared config asks every test for reduced motion, where nothing is
+  // armed at all.
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("a building reached from the bottom of another still reveals its bands on scroll", async ({
+    page,
+  }) => {
+    await open(page, 1280, "/2233-ontario");
+    await page.mouse.move(640, 450);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(300);
+    await page.locator('a.rd-datalink[href="/3333-empire"]').click();
+    await page.waitForURL("**/3333-empire");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect.poll(() => page.locator(".block-effects.rd-fx-wait").count()).toBeGreaterThan(0);
+  });
+});

@@ -34,6 +34,22 @@ describe("frozenSlotsFromDoc", () => {
     ]);
   });
 
+  it("passes the image's real size through, for live's crop", () => {
+    const [sized, unsized] = frozenSlotsFromDoc([
+      {
+        key: "h.i1",
+        kind: "image",
+        image: {
+          url: "https://images.prismic.io/h.jpg",
+          dimensions: { width: 1920, height: 1080 },
+        },
+      },
+      { key: "h.i2", kind: "image", image: { url: "https://images.prismic.io/g.jpg" } },
+    ]);
+    expect(sized).toMatchObject({ width: 1920, height: 1080 });
+    expect(unsized).not.toHaveProperty("width");
+  });
+
   it("yields undefined url for an empty image with no media_url", () => {
     const [slot] = frozenSlotsFromDoc([{ key: "s0.i0", kind: "image", image: {} }]);
     expect(slot!.url).toBeUndefined();

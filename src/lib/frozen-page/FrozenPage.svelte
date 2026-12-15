@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { afterNavigate } from "$app/navigation";
 
   import { FILM_BAND, renderFrozen, FROZEN_ENHANCE_CSS } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
@@ -17,6 +18,8 @@
     text?: string;
     url?: string;
     alt?: string;
+    width?: number;
+    height?: number;
   }
 
   let {
@@ -34,18 +37,64 @@
 
   const values = $derived(
     new Map<string, SlotValue>(
-      slots.map((s) => [s.key, s.kind === "image" ? { url: s.url, alt: s.alt } : { text: s.text }]),
+      slots.map((s) => [
+        s.key,
+        s.kind === "image"
+          ? { url: s.url, alt: s.alt, width: s.width, height: s.height }
+          : { text: s.text },
+      ]),
     ),
   );
   const html = $derived(renderFrozen(template, values));
 
+  // Arm the scroll-reveal once the navigation has settled. On a client-side
+  // move between pages this component mounts before the router scrolls the new
+  // page to its top, so measuring in onMount read the old page's scroll
+  // position: from the bottom of one building, nothing on the next was armed
+  // (review round 3). afterNavigate runs after that scroll, and on first load.
+  let revealObserver: IntersectionObserver | undefined;
+  let revealArmed = false;
+  afterNavigate(() => {
+    if (revealArmed) return;
+    revealArmed = true;
+    const reduced =
+      typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && typeof IntersectionObserver !== "undefined") {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const el = entry.target as HTMLElement;
+            io.unobserve(el);
+            requestAnimationFrame(() => {
+              el.classList.add("rd-fx-run");
+              el.classList.remove("rd-fx-wait");
+            });
+          }
+        },
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      // Only elements FULLY below the viewport animate — anything partially
+      // visible at load stays put (hiding it would blink: wait-class, then an
+      // immediate IO reveal).
+      const foldLine = window.innerHeight;
+      for (const el of document.querySelectorAll<HTMLElement>(".block-effects")) {
+        if (el.getBoundingClientRect().top > foldLine) {
+          el.classList.add("rd-fx-wait");
+          io.observe(el);
+        }
+      }
+      revealObserver = io;
+    }
+  });
+
   // Progressive enhancement on the frozen markup (the bare frozen route owns
   // the whole document, so page-scoped document queries are safe here):
-  // 1. Scroll-reveal: the freeze force-bakes every `.block-effects` element
-  //    visible (right for no-JS/SEO/reduced-motion). With JS + motion allowed,
-  //    re-arm a fade-up for elements still below the fold — never above-fold
-  //    ones, so nothing already visible ever flashes.
-  // 2. Map and slider: see the calls below.
+  // the sticky nav, the menu, the play button, the map and the slider. The
+  // scroll-reveal is armed above, in afterNavigate: the freeze force-bakes
+  // every `.block-effects` element visible (right for no-JS/SEO/reduced-
+  // motion); with JS and motion allowed it re-arms a fade-up for elements
+  // still below the fold, never above-fold ones, so nothing visible flashes.
   onMount(() => {
     const cleanups: (() => void)[] = [];
 
@@ -88,35 +137,7 @@
     document.addEventListener("click", play);
     cleanups.push(() => document.removeEventListener("click", play));
 
-    const reduced =
-      typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced && typeof IntersectionObserver !== "undefined") {
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const el = entry.target as HTMLElement;
-            io.unobserve(el);
-            requestAnimationFrame(() => {
-              el.classList.add("rd-fx-run");
-              el.classList.remove("rd-fx-wait");
-            });
-          }
-        },
-        { rootMargin: "0px 0px -8% 0px" },
-      );
-      // Only elements FULLY below the viewport animate — anything partially
-      // visible at load stays put (hiding it would blink: wait-class, then an
-      // immediate IO reveal).
-      const foldLine = window.innerHeight;
-      for (const el of document.querySelectorAll<HTMLElement>(".block-effects")) {
-        if (el.getBoundingClientRect().top > foldLine) {
-          el.classList.add("rd-fx-wait");
-          io.observe(el);
-        }
-      }
-      cleanups.push(() => io.disconnect());
-    }
+    cleanups.push(() => revealObserver?.disconnect());
 
     // The Burbank map, drawn with MapLibre into the freeze's map mount, and
     // its legend chips (frozen-map.ts).

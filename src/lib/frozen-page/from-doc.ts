@@ -12,7 +12,11 @@ export interface FrozenDocSlot {
   key: string;
   kind: string;
   text?: unknown;
-  image?: { url?: string | null; alt?: string | null } | null;
+  image?: {
+    url?: string | null;
+    alt?: string | null;
+    dimensions?: { width?: number; height?: number } | null;
+  } | null;
   media_url?: string | null;
 }
 
@@ -22,6 +26,8 @@ export interface FrozenRenderSlot {
   text?: string;
   url?: string;
   alt?: string;
+  width?: number;
+  height?: number;
 }
 
 const escapeHtml = (s: string): string =>
@@ -31,7 +37,11 @@ export function frozenSlotsFromDoc(slots: FrozenDocSlot[]): FrozenRenderSlot[] {
   return slots.map((s) => {
     if (s.kind === "image") {
       const url = s.image?.url || s.media_url || undefined;
-      return { key: s.key, kind: "image", url, alt: s.image?.alt ?? "" };
+      const slot: FrozenRenderSlot = { key: s.key, kind: "image", url, alt: s.image?.alt ?? "" };
+      // The image's real size scales live's crop to it (substitute.ts `withCrop`).
+      const { width, height } = s.image?.dimensions ?? {};
+      if (width && height) Object.assign(slot, { width, height });
+      return slot;
     }
     // An empty text slot renders `&nbsp;`, as live's markup has where a slot
     // is blank (the spacer line between the two leasing agents, `h.t10`): an

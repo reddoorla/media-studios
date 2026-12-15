@@ -260,21 +260,31 @@ export const DATA_LINK_NAMES: Readonly<Record<string, string>> = {
  * `data-link` element gets a real link as its first child, which
  * FROZEN_ENHANCE_CSS stretches over the element, so a click goes where live's
  * goes, with or without JS, and the keyboard can reach it. Nested `data-link`
- * elements (the bar and label inside a band) share their band's link. A target
+ * elements (the bar and label inside a band) share their band's link, and are
+ * hidden from assistive technology when that link is named. A target
  * with no known name gets a pointer-only link, out of the tab order and hidden
  * from assistive technology, rather than a link with no name. LEDGER "[patch]
  * data-link tiles".
  */
 export function linkDataLinks(html: string): string {
   let outer: string | undefined;
+  let named = false;
   return html.replace(
     /<(div|section)\b([^>]*?)\sdata-link="([^"]*)"([^>]*)>/g,
     (tag, _name: string, pre: string, href: string, post: string) => {
       const id = /\bid="([^"]*)"/.exec(pre + post)?.[1];
-      if (outer !== undefined && id?.startsWith(`${outer}-`)) return tag;
+      if (outer !== undefined && id?.startsWith(`${outer}-`)) {
+        // The caption bar and its arrow inside a building tile are the
+        // band's link drawn: the link already says where it goes, so a
+        // screen reader heard the name twice, as the link and again as the
+        // caption's text (review round 3, lens B).
+        return named ? tag.replace(/>$/, ' aria-hidden="true">') : tag;
+      }
       outer = id;
+      named = false;
       if (!/^(https?:\/\/|\/)[^"<>\s]*$/.test(href)) return tag;
       const name = DATA_LINK_NAMES[href];
+      named = Boolean(name);
       const attrs = name ? `aria-label="${name}"` : 'tabindex="-1" aria-hidden="true"';
       return `${tag}<a class="rd-datalink" href="${href}" ${attrs}></a>`;
     },
@@ -388,8 +398,13 @@ export const FROZEN_ENHANCE_CSS = [
   // The nav's hover underline (`.navigation0right .navigation0ullia:hover`,
   // a border and a line 4px below) never reaches live's Buildings list,
   // which its script moves out of the nav; here the list stays in place, so
-  // keep the underline off it (review round 2, lens B).
-  ".navigation0-subHolder .navigation0ullia:hover{border-bottom:0}.navigation0-subHolder .navigation0ullia:hover:before{content:none}",
+  // keep the underline off it (review round 2, lens B). The border stays,
+  // transparent as at rest, so a row does not rise 1px on hover (round 3).
+  ".navigation0-subHolder .navigation0ullia:hover{border-bottom-color:transparent}.navigation0-subHolder .navigation0ullia:hover:before{content:none}",
+  // Nor in the open phone menu, where live's `-m` links have no underline:
+  // the rows are full-width blocks here, so the hover rule drew a double rule
+  // across the screen on hover or tap (round 3, lens B).
+  "@media (max-width:800px){.navigation0right .navigation0ullia:hover{border-bottom:0}.navigation0right .navigation0ullia:hover:before{content:none}}",
   // Live's script makes each item a left-aligned block on one line (measured
   // at 1280: a 133px list, 46px rows); the nav's `text-align:right` and the
   // items' `inline-block` otherwise wrap every name in two (review round 1).
@@ -435,8 +450,11 @@ export const FROZEN_ENHANCE_CSS = [
   // live already makes `position:relative`, and shows keyboard focus. z-index
   // 3 clears the bands' own `.block-holder` (2) and stays under the nav (10).
   ".rd-datalink{position:absolute;inset:0;z-index:3}",
-  // A white ring inside a dark one, so one of the two clears 3:1 on any
-  // ground: the dark ring alone measured 1.48:1 on the teal Buildings band
-  // (review round 2, lens B).
-  ".rd-datalink:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 6px #004f73}",
+  // White, dark, white, all inside the tile: the dark ring alone measured
+  // 1.48:1 on the teal Buildings band (review round 2, lens B), and a white
+  // ring outside a dark one vanished along a dark caption bar, white melting
+  // into the white page and dark into the bar (round 3, lens B). With a white
+  // ring on each side of the dark one, a white-on-dark or dark-on-light edge
+  // shows on any ground.
+  ".rd-datalink:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 6px #004f73,inset 0 0 0 9px #fff}",
 ].join("");

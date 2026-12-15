@@ -170,8 +170,12 @@ describe.each(PAGES)("the render-time patches on %s", (uid) => {
         DATA_LINK_NAMES[tile.getAttribute("data-link")!],
       );
     }
-    // One link per tile: the bar and label nested in a band share it.
+    // One link per tile: the bar and label nested in a band share it, and are
+    // silent beside it, so its name is heard once.
     expect(page().querySelectorAll("a.rd-datalink:not(.rd-play)")).toHaveLength(tiles.length);
+    for (const nested of page().querySelectorAll<HTMLElement>("[data-link] [data-link]")) {
+      expect(nested.closest('[aria-hidden="true"]'), nested.id).not.toBeNull();
+    }
   });
 });
 
@@ -224,6 +228,22 @@ describe("linkDataLinks", () => {
   it("skips a target that is not http(s) or root-relative", () => {
     const html = '<div id="a" data-link="javascript:alert(1)">';
     expect(linkDataLinks(html)).toBe(html);
+  });
+
+  it("hides a named tile's caption bar, which its link already names", () => {
+    const out = linkDataLinks(
+      '<div id="t" data-link="/3355-empire"><div id="t-item-0" class="blocks1" data-link="/3355-empire"><div class="block-body">3355 Empire</div></div></div>',
+    );
+    const doc = new DOMParser().parseFromString(out, "text/html");
+    expect(doc.querySelector("#t > a")?.getAttribute("aria-label")).toBe("3355 Empire");
+    expect(doc.querySelector("#t-item-0")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("leaves an unnamed tile's caption readable", () => {
+    const out = linkDataLinks(
+      '<div id="t" data-link="/elsewhere"><div id="t-item-0" data-link="/elsewhere">Caption</div></div>',
+    );
+    expect(out).not.toContain('id="t-item-0" data-link="/elsewhere" aria-hidden');
   });
 
   it("gives an unnamed target a pointer-only link, kept out of the tab order", () => {
