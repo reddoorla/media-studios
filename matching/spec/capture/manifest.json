@@ -9,7 +9,7 @@
       "status": 200,
       "bytes": 144473,
       "sha256": "19277ea20049a64d2209c678315b689566ff77fe30d15e34bf9588a5020c496d",
-      "savedSha256": "4a691e19b24b2aeb2dea525cd17aace52ec7cac472502b9d724ebc88f25f7167",
+      "savedSha256": "77f556272b7110ecd416405f1d31eb4439817a80d1bc76511e2e8838e3aa1e13",
       "keysRedacted": 1,
       "title": "Home - Media Studios",
       "media": [
@@ -81,14 +81,15 @@
       "video": [
         "https://dv4tl7yyk1zlp.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/cb588e7c-da36-483d-b630-1143bed8ea3d.mp4",
         "https://dv4tl7yyk1zlp.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/48330707-15b7-46ff-9dc2-9e210dfcc994.mp4"
-      ]
+      ],
+      "scriptsEmptied": "2026-12-15: every <script> body emptied (tags and src kept) so CodeQL does not scan Blux's runtime as this repo's code; the operator's pick. sha256 is of the page as committed."
     },
     {
       "path": "/3333-empire",
       "status": 200,
       "bytes": 71515,
       "sha256": "8d0ebe25e17c8f0a14c6d93a785c3e0991a13dfbb8b11974ac6231d904451e65",
-      "savedSha256": "8d0ebe25e17c8f0a14c6d93a785c3e0991a13dfbb8b11974ac6231d904451e65",
+      "savedSha256": "dd35407649c1b34101f8e39f4f876d4792d8b0945f0ccc0123fc2e1bbfeec85f",
       "keysRedacted": 0,
       "title": "3333 Empire - Media Studios",
       "media": [
@@ -116,14 +117,15 @@
         "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": "9f707371-2399-4950-9293-acb43a97f118",
         "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": "9f707371-2399-4950-9293-acb43a97f118"
       },
-      "video": []
+      "video": [],
+      "scriptsEmptied": "2026-12-15: every <script> body emptied (tags and src kept) so CodeQL does not scan Blux's runtime as this repo's code; the operator's pick. sha256 is of the page as committed."
     },
     {
       "path": "/3100-thornton",
       "status": 200,
       "bytes": 73469,
       "sha256": "c45b4d582b5f410a0da23c29e390695b9d4c6f5dd5ca49fbcc7b10eae677242e",
-      "savedSha256": "c45b4d582b5f410a0da23c29e390695b9d4c6f5dd5ca49fbcc7b10eae677242e",
+      "savedSha256": "225151bb9fa050d3967fde95bd4ca06a11829d79852897ca2f924f04947f3c21",
       "keysRedacted": 0,
       "title": "3100 Thornton - Media Studios",
       "media": [
@@ -154,14 +156,15 @@
         "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": "9f707371-2399-4950-9293-acb43a97f118",
         "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": "9f707371-2399-4950-9293-acb43a97f118"
       },
-      "video": []
+      "video": [],
+      "scriptsEmptied": "2026-12-15: every <script> body emptied (tags and src kept) so CodeQL does not scan Blux's runtime as this repo's code; the operator's pick. sha256 is of the page as committed."
     },
     {
       "path": "/2255-ontario",
       "status": 200,
       "bytes": 70797,
       "sha256": "238eeb513ddc9c5bb6353be2cb7cd655a9df7fba27a3959a9bfde315959b8f97",
-      "savedSha256": "238eeb513ddc9c5bb6353be2cb7cd655a9df7fba27a3959a9bfde315959b8f97",
+      "savedSha256": "14100f7a11397fd890ee306c9fd59cc210577ea4f4bb3f370cd4fc663d9bf5cf",
       "keysRedacted": 0,
       "title": "2255 Ontario - Media Studios",
       "media": [
@@ -189,14 +192,15 @@
         "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": "9f707371-2399-4950-9293-acb43a97f118",
         "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": "9f707371-2399-4950-9293-acb43a97f118"
       },
-      "video": []
+      "video": [],
+      "scriptsEmptied": "2026-12-15: every <script> body emptied (tags and src kept) so CodeQL does not scan Blux's runtime as this repo's code; the operator's pick. sha256 is of the page as committed."
     },
     {
       "path": "/2233-ontario",
       "status": 200,
       "bytes": 71016,
       "sha256": "839e68ebd721ea47485eccaa5f2664ccca3f431d2e11a565a30e8cef74f154fc",
-      "savedSha256": "839e68ebd721ea47485eccaa5f2664ccca3f431d2e11a565a30e8cef74f154fc",
+      "savedSha256": "090c70c019b179a8f4e595a1303313731595c9e3d0d253c06654478c10676201",
       "keysRedacted": 0,
       "title": "2233 Ontario - Media Studios",
       "media": [
@@ -224,14 +228,15 @@
         "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": "9f707371-2399-4950-9293-acb43a97f118",
         "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": "9f707371-2399-4950-9293-acb43a97f118"
       },
-      "video": []
+      "video": [],
+      "scriptsEmptied": "2026-12-15: every <script> body emptied (tags and src kept) so CodeQL does not scan Blux's runtime as this repo's code; the operator's pick. sha256 is of the page as committed."
     },
     {
       "path": "/3355-empire",
       "status": 200,
       "bytes": 70942,
       "sha256": "d0c04bcf5ca4b5b82833ab36b2930f7554829b57508ccd153b8142a4e6368b7c",
-      "savedSha256": "d0c04bcf5ca4b5b82833ab36b2930f7554829b57508ccd153b8142a4e6368b7c",
+      "savedSha256": "42f0a37992641cfec353b9c75ea47341a767756c1f0e0312a0a2013d4af6718e",
       "keysRedacted": 0,
       "title": "3355 Empire - Media Studios",
       "media": [
@@ -259,7 +264,8 @@
         "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": "9f707371-2399-4950-9293-acb43a97f118",
         "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": "9f707371-2399-4950-9293-acb43a97f118"
       },
-      "video": []
+      "video": [],
+      "scriptsEmptied": "2026-12-15: every <script> body emptied (tags and src kept) so CodeQL does not scan Blux's runtime as this repo's code; the operator's pick. sha256 is of the page as committed."
     }
   ],
   "kml": [
@@ -794,7 +800,7 @@
       "bytes": 17162196,
       "sha256": "d9fb2675a8caa78415c400838706f1732c4f81de97fed9c210e6f6939db77661",
       "type": "image/jpeg",
-      "title": "© Oe-Ueda _13A5482.jpg"
+      "title": "\u00a9 Oe-Ueda _13A5482.jpg"
     },
     {
       "url": "https://dv4tl7yyk1zlp.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/69746d39-b168-46cd-810b-01e7597ea8ef.png",
@@ -898,7 +904,7 @@
       "bytes": 156589,
       "sha256": "424aa6f744362bc2be46a0d8415520da3efb09482c8acd286a87d855e39759a3",
       "type": "image/jpeg",
-      "title": "© Oe-Ueda _13A5482.jpg"
+      "title": "\u00a9 Oe-Ueda _13A5482.jpg"
     },
     {
       "url": "https://dv4tl7yyk1zlp.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/d2803909-08fe-4dd5-98cb-fd29971071ef.jpg",
@@ -906,7 +912,7 @@
       "bytes": 18693581,
       "sha256": "a83518349413366345b111631d773c3176f1f49e80f152c9863e3566bacab3f9",
       "type": "image/jpeg",
-      "title": "© Oe-Ueda _13A5976 .jpg"
+      "title": "\u00a9 Oe-Ueda _13A5976 .jpg"
     },
     {
       "url": "https://dv4tl7yyk1zlp.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/39517775-8830-4446-b416-25165a2a2b17.png",
@@ -1010,7 +1016,7 @@
       "bytes": 158193,
       "sha256": "ae74afcd4d4419018194555a14b70fd032c5330b85c9a3663f6ccc9057d1d25a",
       "type": "image/jpeg",
-      "title": "© Oe-Ueda _13A5976 .jpg"
+      "title": "\u00a9 Oe-Ueda _13A5976 .jpg"
     },
     {
       "url": "https://dv4tl7yyk1zlp.cloudfront.net/d6773db8-a3b2-45f4-97f9-d7d28d85d2b8/c752a50a-332a-4e6d-a19e-690f3629e9b9.png",
