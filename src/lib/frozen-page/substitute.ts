@@ -160,6 +160,37 @@ function withCrop(value: SlotValue | undefined, crop: Crop | undefined): string 
   return `${url}${url.includes("?") ? "&" : "?"}rect=${x},${y},${w},${h}`;
 }
 
+/** Each image token's `data-size`: the width live's builder serves it at. */
+function sizesOf(template: string): Map<string, number> {
+  const sizes = new Map<string, number>();
+  for (const m of template.matchAll(BG_TAG_RE)) {
+    const n = Number(/\bdata-size="(\d+)"/.exec(m[0])?.[1]);
+    if (n > 0) sizes.set(m[3]!, n);
+  }
+  return sizes;
+}
+
+/**
+ * The url capped at live's width for that image, as Prismic's `w=<n>`. Live's
+ * builder never sends an original: it serves each image at the width its tag
+ * records in `data-size` (1920 for a full-bleed photo, 59 for the play glyph)
+ * or narrower on a phone. Prismic's CDN serves the original unless asked, so
+ * 3100 Thornton's page sent a 3.1MB photo to a phone, and its Lighthouse
+ * performance fell from live's 94 to 75 (P5, LCP 17s). Left as it is on any
+ * other host, when the url already names a width (an editor's crop in Prismic
+ * does), or when the image is no wider than that already.
+ */
+function withSize(
+  url: string | undefined,
+  value: SlotValue | undefined,
+  size: number | undefined,
+): string | undefined {
+  if (!url || !size || !/^https:\/\/images\.prismic\.io\//.test(url)) return url;
+  if (/[?&]w=/.test(url)) return url;
+  if (value?.width && value.width <= size) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}w=${size}`;
+}
+
 /**
  * Replace every slot token in `template` with its value from `values`. A missing
  * key resolves to empty (never leaves a raw token). CSS `url(...)` image tokens
@@ -167,12 +198,14 @@ function withCrop(value: SlotValue | undefined, crop: Crop | undefined): string 
  */
 export function substitute(template: string, values: Map<string, SlotValue>): string {
   const crops = cropsOf(template);
+  const sizes = sizesOf(template);
+  const imageUrl = (key: string): string => {
+    const value = values.get(key);
+    return cssUrl(withSize(withCrop(value, crops.get(key)), value, sizes.get(key)));
+  };
   return annotateAlts(template, values)
     .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
-    .replace(
-      IMG_URL_RE,
-      (_, key: string) => `url('${escapeAttr(cssUrl(withCrop(values.get(key), crops.get(key))))}')`,
-    )
+    .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(imageUrl(key))}')`)
     .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)));
 }
 

@@ -212,6 +212,44 @@ describe("substitute — decorative images", () => {
   });
 });
 
+describe("substitute — live's image widths", () => {
+  const tag = '<div data-size="600" style="background-image:url(⟦i:k⟧)">';
+  const sized = (url: string, width?: number) =>
+    substitute(tag, new Map([["k", { url, width, height: width ? width / 2 : undefined }]]));
+
+  it("asks Prismic for the width live serves, not the original", () => {
+    expect(sized("https://images.prismic.io/r/a.jpg?auto=format,compress", 5000)).toContain(
+      "a.jpg?auto=format,compress&amp;w=600')",
+    );
+    // Size unknown: still capped.
+    expect(sized("https://images.prismic.io/r/a.jpg")).toContain("a.jpg?w=600')");
+  });
+
+  it("leaves an image no wider than that, a width the url names, and other hosts alone", () => {
+    expect(sized("https://images.prismic.io/r/a.jpg", 600)).toContain("a.jpg')");
+    expect(sized("https://images.prismic.io/r/a.jpg?rect=0,0,10,10&w=300&h=300", 5000)).toContain(
+      "w=300&amp;h=300')",
+    );
+    expect(sized("https://example.com/a.jpg", 5000)).toContain("example.com/a.jpg')");
+  });
+
+  it("caps every image on every page at its tag's width", () => {
+    for (const [uid, { template }] of Object.entries(frozenArtifacts)) {
+      const keys = [...template.matchAll(/url\(⟦i:([^⟧]+)⟧\)/g)].map((m) => m[1]!);
+      const values = new Map<string, SlotValue>(
+        keys.map((k) => [
+          k,
+          { url: `https://images.prismic.io/r/${k}.jpg`, width: 9000, height: 6000 },
+        ]),
+      );
+      const out = substitute(template, values);
+      const urls = [...out.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]!);
+      expect(urls.length, uid).toBe(keys.length);
+      for (const u of urls) expect(u, uid).toMatch(/[?&]amp;w=\d+$|[?]w=\d+$/);
+    }
+  });
+});
+
 describe("substitute — live's image crops", () => {
   const hero = frozenArtifacts["2233-ontario"]!.template.match(
     /<[a-z][^>]*data-opt="crop:1920x1000x0x0"[^>]*url\(⟦i:([^⟧]+)⟧\)[^>]*>/,
@@ -228,7 +266,7 @@ describe("substitute — live's image crops", () => {
   it("scales the crop to a larger photo an editor puts in its place", () => {
     // The same share of the width from the same corner: 4908/1920 of 1920x1000.
     expect(out("https://images.prismic.io/r/big.jpg?auto=format", 4908, 2761)).toContain(
-      "big.jpg?auto=format&amp;rect=0,0,4908,2556",
+      "big.jpg?auto=format&amp;rect=0,0,4908,2556&amp;w=1920",
     );
   });
 
