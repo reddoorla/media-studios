@@ -5,7 +5,8 @@ import { resolveFrozen } from "$lib/frozen-page/load";
 import { createClient, isPlaceholderRepo } from "$lib/prismicio";
 
 export async function load({ params, fetch, cookies }) {
-  if (params.uid === "home") redirect(308, "/");
+  // `/preview/home` stays in preview mode (review round 1).
+  if (params.uid === "home") redirect(308, params.preview ? "/preview" : "/");
 
   // See the root route: an unconfigured template answers 404 rather than
   // asking a repository that does not exist.

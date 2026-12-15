@@ -1,6 +1,11 @@
+import { substitute, type SlotValue } from "./substitute";
+
 // Render-time repairs for the frozen live-page markup, each one a line in the
-// matching ledger ("2026-12-14, the frozen home page"). The committed
-// artifact stays byte-faithful to the freeze; these run on every render.
+// matching ledger ("2026-12-15, the six frozen pages"). The committed
+// artifact stays byte-faithful to the freeze. The repairs run on the TEMPLATE,
+// before slot values are substituted (`renderFrozen`), so they can only ever
+// rewrite markup the freeze produced, never text an editor typed (review
+// round 1: a text slot reached `rewriteCfEmails` and came out as markup).
 
 /**
  * Decode one Cloudflare email-protection payload: first hex byte is the XOR
@@ -237,23 +242,72 @@ export function fixMenuButton(html: string): string {
   );
 }
 
-/** All render-time markup repairs, applied after token substitution, in order. */
+/** The accessible name of each `data-link` target, as its tile shows it. */
+export const DATA_LINK_NAMES: Readonly<Record<string, string>> = {
+  "/3100-thornton": "3100 Thornton",
+  "/2255-ontario": "2255 Ontario",
+  "/2233-ontario": "2233 Ontario",
+  "/3333-empire": "3333 Empire",
+  "/3355-empire": "3355 Empire",
+  "http://tbpfit.com/": "TBP FIT",
+  "https://www.theburbankportfolio.com/": "The Burbank Portfolio",
+};
+
+/**
+ * Live's tiles and "next building" bands are `<div data-link="…">`, and live's
+ * script sends a click on one to its target. With the script gone they were
+ * dead: a pointer cursor and no navigation (review round 1). Each outermost
+ * `data-link` element gets a real link as its first child, which
+ * FROZEN_ENHANCE_CSS stretches over the element, so a click goes where live's
+ * goes, with or without JS, and the keyboard can reach it. Nested `data-link`
+ * elements (the bar and label inside a band) share their band's link. A target
+ * with no known name gets a pointer-only link, out of the tab order and hidden
+ * from assistive technology, rather than a link with no name. LEDGER "[patch]
+ * data-link tiles".
+ */
+export function linkDataLinks(html: string): string {
+  let outer: string | undefined;
+  return html.replace(
+    /<(div|section)\b([^>]*?)\sdata-link="([^"]*)"([^>]*)>/g,
+    (tag, _name: string, pre: string, href: string, post: string) => {
+      const id = /\bid="([^"]*)"/.exec(pre + post)?.[1];
+      if (outer !== undefined && id?.startsWith(`${outer}-`)) return tag;
+      outer = id;
+      if (!/^(https?:\/\/|\/)[^"<>\s]*$/.test(href)) return tag;
+      const name = DATA_LINK_NAMES[href];
+      const attrs = name ? `aria-label="${name}"` : 'tabindex="-1" aria-hidden="true"';
+      return `${tag}<a class="rd-datalink" href="${href}" ${attrs}></a>`;
+    },
+  );
+}
+
+/** All markup repairs, applied to the template before substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   dropGoogleFonts,
   emptyMapMount,
   rewriteCfEmails,
+  linkDataLinks,
   fixMenuButton,
   nameMenuToggle,
   homeNavAnchors,
   focusableSubnav,
   darkenLightGrounds,
-  namePortfolioLink,
   addPrivacyLink,
   markMainLandmark,
 ];
 
+/** The template-level repairs. Takes the freeze's tokenized template. */
 export function enhanceFrozenHtml(html: string): string {
   return REPAIRS.reduce((out, repair) => repair(out), html);
+}
+
+/**
+ * A frozen page's markup: the repairs on the template, then the slot values,
+ * then the one repair that depends on them (the portfolio link is named only
+ * when its logo has no alt of its own).
+ */
+export function renderFrozen(template: string, values: Map<string, SlotValue>): string {
+  return namePortfolioLink(substitute(enhanceFrozenHtml(template), values));
 }
 
 /**
@@ -340,4 +394,9 @@ export const FROZEN_ENHANCE_CSS = [
   // shade at 4.5:1 (enhance.ts `darkenForWhite`). LEDGER "[a11y] text colours".
   "#page-content a.links{color:#607a8d}",
   ".text6{color:#3c7f90}",
+  // The data-link tiles' links (linkDataLinks): each covers its tile, which
+  // live already makes `position:relative`, and shows keyboard focus. z-index
+  // 3 clears the bands' own `.block-holder` (2) and stays under the nav (10).
+  ".rd-datalink{position:absolute;inset:0;z-index:3}",
+  ".rd-datalink:focus-visible{outline:2px solid #004f73;outline-offset:-4px}",
 ].join("");

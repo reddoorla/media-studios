@@ -25,7 +25,9 @@ export const isPlaceholderRepo = repositoryName === "your-prismic-repo-name";
  * same resolver to `asLink` anywhere else a document link needs an href.
  */
 export const linkResolver: prismic.LinkResolverFunction = (doc) => {
-  if (doc.type === "page" && doc.uid) {
+  // This site's pages are all `frozen_page` documents; a Prismic preview of
+  // one must open its own path, not fall back to "/" (review round 1).
+  if ((doc.type === "page" || doc.type === "frozen_page") && doc.uid) {
     return doc.uid === "home" ? "/" : `/${doc.uid}`;
   }
   return null;

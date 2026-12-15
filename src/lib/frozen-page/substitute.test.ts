@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_SLOTS, type SlotValue } from "./substitute";
+import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_MEDIA, type SlotValue } from "./substitute";
+import { frozenArtifacts } from "./artifacts";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
 
@@ -118,25 +119,37 @@ describe("substitute — editor-typed URLs", () => {
   });
 });
 
-describe("substitute — decorative icon slots", () => {
-  it("never names an icon that sits beside its own label, whatever its alt", () => {
-    const tpl = '<div class="ib" style="background-image: url(⟦i:s2.i0⟧);"></div>';
-    const out = substitute(
-      tpl,
-      new Map<string, SlotValue>([["s2.i0", { url: "https://x/gym.png", alt: "Kettlebell icon" }]]),
-    );
-    expect([...DECORATIVE_SLOTS].sort()).toEqual([
-      "s2.i0",
-      "s2.i1",
-      "s2.i2",
-      "s2.i3",
-      "s2.i4",
-      "s4.i1",
-      "s4.i2",
-      "s4.i3",
-      "s4.i4",
-    ]);
-    expect(out).not.toContain("aria-label");
-    expect(out).not.toContain('role="img"');
+describe("substitute — decorative images", () => {
+  // Every image tag in every committed template, with the media file it shows.
+  const tags = Object.entries(frozenArtifacts).flatMap(([uid, { template }]) =>
+    [...template.matchAll(/<[a-z][^>]*\bdata-media="([^"]+)"[^>]*url\(⟦i:([^⟧]+)⟧\)[^>]*>/g)].map(
+      (m) => ({ uid, tag: m[0], media: m[1]!, key: m[2]! }),
+    ),
+  );
+  const decorative = tags.filter((t) => DECORATIVE_MEDIA.has(t.media));
+  const withAlt = (key: string) =>
+    new Map<string, SlotValue>([[key, { url: "https://x/i.png", alt: "Typed by an editor" }]]);
+
+  it("finds the record's decorative images in the templates", () => {
+    // The amenity icons, the outline drawings, the rules and the arrows, on
+    // every page: not a list of five icons on one.
+    expect(new Set(decorative.map((t) => t.uid)).size).toBe(6);
+    expect(decorative.length).toBeGreaterThan(20);
+  });
+
+  it("never names a decorative image, whatever alt an editor gives it", () => {
+    for (const { tag, key } of decorative) {
+      const out = substitute(tag, withAlt(key));
+      expect(out, tag).not.toContain("aria-label");
+      expect(out, tag).not.toContain('role="img"');
+    }
+  });
+
+  it("names every other image from its alt", () => {
+    const named = tags.filter((t) => !DECORATIVE_MEDIA.has(t.media));
+    expect(named.length).toBeGreaterThan(0);
+    for (const { tag, key } of named) {
+      expect(substitute(tag, withAlt(key)), tag).toContain('aria-label="Typed by an editor"');
+    }
   });
 });

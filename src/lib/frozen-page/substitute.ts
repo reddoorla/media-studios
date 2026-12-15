@@ -4,6 +4,8 @@
 // `url(...)` for backgrounds, or bare in a `src`/`href`). This is the inverse.
 // The token grammar is single-sourced there; kept in lockstep by the gate tests.
 
+import altText from "../../../scripts/seed/alt-text.json";
+
 export interface SlotValue {
   /** For text slots — already HTML-safe (see FrozenPage). */
   text?: string;
@@ -20,22 +22,21 @@ const IMG_BARE_RE = /⟦i:([^⟧]+)⟧/g;
 export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
 
 /**
- * Image slots that sit beside their own text label (the amenity icons and the
- * stats panel's icons and badge): decorative wherever they are, whatever the
- * field's alt says. Prismic fills an empty image alt from the asset's library
- * alt, so an editor cannot clear it to mark one decorative; the place decides.
+ * The images the alt-text record marks decorative (`scripts/seed/alt-text.json`,
+ * by media file): the amenity icons beside their own labels, the building
+ * outline drawings, the rules and the arrows. They stay silent whatever alt the
+ * field carries, since Prismic fills an empty image alt from the asset's library
+ * alt, so an editor cannot clear it to mark one decorative; the record decides.
+ * Each frozen tag names its media file in `data-media` (review round 1: the
+ * Tower's slot-key list covered five of this site's images).
  */
-export const DECORATIVE_SLOTS: ReadonlySet<string> = new Set([
-  "s2.i0",
-  "s2.i1",
-  "s2.i2",
-  "s2.i3",
-  "s2.i4",
-  "s4.i1",
-  "s4.i2",
-  "s4.i3",
-  "s4.i4",
-]);
+export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set(
+  Object.entries(altText as Record<string, { decorative?: boolean }>)
+    .filter(([, entry]) => entry.decorative)
+    .map(([media]) => media),
+);
+
+const mediaOf = (tag: string): string | undefined => /\bdata-media="([^"]+)"/.exec(tag)?.[1];
 
 const escapeAttr = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -56,7 +57,8 @@ export function annotateAlts(template: string, values: Map<string, SlotValue>): 
   return template.replace(
     BG_TAG_RE,
     (tag, name: string, attrs: string, key: string, rest: string) => {
-      const alt = DECORATIVE_SLOTS.has(key) ? "" : values.get(key)?.alt?.trim();
+      const media = mediaOf(tag);
+      const alt = media && DECORATIVE_MEDIA.has(media) ? "" : values.get(key)?.alt?.trim();
       if (!alt || /\brole=/.test(tag)) return tag;
       return `<${name}${attrs}${rest} role="img" aria-label="${escapeAttr(alt)}">`;
     },

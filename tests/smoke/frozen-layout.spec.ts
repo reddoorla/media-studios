@@ -12,7 +12,8 @@ async function open(page: Page, width: number, path = "/") {
   await page.goto(path);
 }
 
-test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, async ({ page }) => {
+// Scaffold tier (untagged, review round 1): computed styles a designer may change.
+test("the starter's base styles stay off the frozen page", async ({ page }) => {
   await open(page, 1280);
   const got = await page.evaluate(() => {
     const html = getComputedStyle(document.documentElement);
@@ -58,6 +59,19 @@ test.describe("with scripting off", () => {
       await page.locator("nav .navigation0h-d a.data-hashlink").nth(1).click();
       await expect(page).toHaveURL(/\/#page-block-4$/);
       await expect(page.locator("#page-block-4")).toBeInViewport();
+    },
+  );
+
+  test(
+    "clicking a building band or tile opens that building, as live's script does",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await open(page, 1280, "/2233-ontario");
+      await page.locator('[data-link="/3333-empire"]').first().click();
+      await expect(page).toHaveURL(/\/3333-empire$/);
+      await open(page, 390, "/");
+      await page.locator('[data-link="/2255-ontario"]').first().click();
+      await expect(page).toHaveURL(/\/2255-ontario$/);
     },
   );
 

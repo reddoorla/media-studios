@@ -27,8 +27,8 @@ const doc = (uid: string) => ({
 });
 
 type LoadArg = Parameters<typeof load>[0];
-const run = (uid: string) =>
-  load({ params: { uid }, fetch: globalThis.fetch, cookies: {} } as unknown as LoadArg);
+const run = (uid: string, preview?: string) =>
+  load({ params: { uid, preview }, fetch: globalThis.fetch, cookies: {} } as unknown as LoadArg);
 
 const status = async (p: Promise<unknown>) =>
   p.then(
@@ -64,6 +64,13 @@ describe("the building pages' route", () => {
 
   it("sends /home to /", async () => {
     await expect(run("home")).rejects.toMatchObject({ status: 308, location: "/" });
+  });
+
+  it("keeps /preview/home in preview mode", async () => {
+    await expect(run("home", "preview")).rejects.toMatchObject({
+      status: 308,
+      location: "/preview",
+    });
   });
 });
 

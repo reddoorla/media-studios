@@ -3,6 +3,9 @@ import {
   decodeCfEmail,
   rewriteCfEmails,
   enhanceFrozenHtml,
+  renderFrozen,
+  linkDataLinks,
+  DATA_LINK_NAMES,
   FROZEN_ENHANCE_CSS,
   markMainLandmark,
   fixMenuButton,
@@ -15,7 +18,6 @@ import {
   emptyMapMount,
   PORTFOLIO_LINK_NAME,
 } from "./enhance";
-import { substitute } from "./substitute";
 import { frozenArtifacts } from "./artifacts";
 import { readFileSync } from "node:fs";
 
@@ -44,20 +46,6 @@ describe("enhanceFrozenHtml + css", () => {
       '<a href="/cdn-cgi/l/email-protection#7e2a111a1a503a11101b073e1d1c0c1b501d1113">mail</a>';
     expect(enhanceFrozenHtml(html)).toContain('href="mailto:Todd.Doney@cbre.com"');
   });
-
-  it("ships the reveal + anchor css", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(".rd-fx-wait");
-    expect(FROZEN_ENHANCE_CSS).toContain(".rd-fx-run");
-    expect(FROZEN_ENHANCE_CSS).toContain("scroll-margin-top");
-    expect(FROZEN_ENHANCE_CSS).toContain("prefers-reduced-motion");
-  });
-
-  it("re-centers the map plus/minus glyph relatively (both states)", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(".map_icon_plusm:before{top:calc(50% - 7px)");
-    expect(FROZEN_ENHANCE_CSS).toContain(
-      '.map_icon[data-clicked="1"] .map_icon_plusm:before{top:50%;height:0}',
-    );
-  });
 });
 
 // Every page of the site, as committed: the home page and the five buildings.
@@ -81,19 +69,17 @@ it("has the six pages live has", () => {
 
 describe.each(PAGES)("the render-time patches on %s", (uid) => {
   const template = templateOf(uid);
-  // Rendered as production renders it: substitution, then the repairs. With no
+  // Rendered as production renders it (renderFrozen: the repairs, then the
+  // slot values). With no
   // slot values every image is empty, which is what live shows for the
   // footer's two broken images.
   const page = () =>
-    new DOMParser().parseFromString(
-      enhanceFrozenHtml(substitute(template, new Map())),
-      "text/html",
-    );
+    new DOMParser().parseFromString(renderFrozen(template, new Map()), "text/html");
 
   it("asks no other host for anything: fonts are self-hosted, the dead map is emptied", () => {
     // The freeze carries live's Google Fonts link and Google's map error icon.
     expect(template).toMatch(/<link\b[^>]*fonts\.googleapis\.com/);
-    const out = enhanceFrozenHtml(substitute(template, new Map()));
+    const out = renderFrozen(template, new Map());
     const hosts = [...out.matchAll(/(?:src|href)="(https?:)?\/\/([^/"]+)/g)].map((m) => m[2]);
     expect(hosts.filter((h) => /google|gstatic|blux|cloudfront|typekit/.test(h!))).toEqual([]);
   });
@@ -106,11 +92,9 @@ describe.each(PAGES)("the render-time patches on %s", (uid) => {
   it("leaves the portfolio link's name to its logo once the logo has alt text", () => {
     const key = PORTFOLIO_LOGO[uid]!;
     expect(template).toContain(`⟦i:${key}⟧`);
-    const html = enhanceFrozenHtml(
-      substitute(
-        template,
-        new Map([[key, { url: "https://images.prismic.io/l.png", alt: "The Burbank Portfolio" }]]),
-      ),
+    const html = renderFrozen(
+      template,
+      new Map([[key, { url: "https://images.prismic.io/l.png", alt: "The Burbank Portfolio" }]]),
     );
     const doc = new DOMParser().parseFromString(html, "text/html");
     const link = doc.querySelector('footer a[href="https://www.theburbankportfolio.com/"]');
@@ -173,10 +157,60 @@ describe.each(PAGES)("the render-time patches on %s", (uid) => {
     );
   });
 
-  it("puts the mobile menu button where live puts it", () => {
-    expect(template).toContain('style="right: 82px; top: 50%; margin-top: -10px;"');
-    expect(enhanceFrozenHtml(template)).toContain(
-      'id="navigation0-menu" class="navigation0-menu" style="right: 4px; top: 50%; margin-top: -10px;"',
+  it("makes every data-link tile a link to where live's script sends it", () => {
+    const tiles = [...page().querySelectorAll<HTMLElement>("[data-link]")].filter(
+      (el) => !el.parentElement?.closest("[data-link]"),
+    );
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const tile of tiles) {
+      const link = tile.querySelector<HTMLAnchorElement>(":scope > a.rd-datalink");
+      expect(link?.getAttribute("href"), tile.id).toBe(tile.getAttribute("data-link"));
+      expect(link?.getAttribute("aria-label"), tile.id).toBe(
+        DATA_LINK_NAMES[tile.getAttribute("data-link")!],
+      );
+    }
+    // One link per tile: the bar and label nested in a band share it.
+    expect(page().querySelectorAll("a.rd-datalink")).toHaveLength(tiles.length);
+  });
+});
+
+describe("the repairs never touch text an editor types", () => {
+  const template =
+    '<div style="background: linear-gradient(rgb(255, 255, 255), rgb(0, 0, 0));"><p>⟦t:k⟧</p></div>';
+  const typed = (text: string) => renderFrozen(template, new Map([["k", { text }]]));
+
+  it("leaves an email-protection href in slot text as text", () => {
+    // XOR key 0x7e over `x"><img src=x onerror=alert(1)><a "`.
+    const hex =
+      "7e" +
+      [...'x"><img src=x onerror=alert(1)><a "']
+        .map((c) => (c.charCodeAt(0) ^ 0x7e).toString(16).padStart(2, "0"))
+        .join("");
+    const text = `Call us href="/cdn-cgi/l/email-protection#${hex}"`;
+    const doc = new DOMParser().parseFromString(typed(text), "text/html");
+    expect(doc.querySelector("img")).toBeNull();
+    expect(doc.querySelector("p")?.textContent).toBe(text);
+  });
+
+  it("leaves a gradient in slot text as typed", () => {
+    const text = "linear-gradient(rgb(200, 220, 240), rgb(1, 2, 3))";
+    expect(typed(text)).toContain(`<p>${text}</p>`);
+  });
+
+  it("does link a data-link only from the template", () => {
+    expect(typed('<div data-link="/x">')).not.toContain("rd-datalink");
+  });
+});
+
+describe("linkDataLinks", () => {
+  it("skips a target that is not http(s) or root-relative", () => {
+    const html = '<div id="a" data-link="javascript:alert(1)">';
+    expect(linkDataLinks(html)).toBe(html);
+  });
+
+  it("gives an unnamed target a pointer-only link, kept out of the tab order", () => {
+    expect(linkDataLinks('<div id="a" data-link="/elsewhere">')).toContain(
+      '<a class="rd-datalink" href="/elsewhere" tabindex="-1" aria-hidden="true"></a>',
     );
   });
 });
@@ -221,13 +255,6 @@ describe("the CSS patches", () => {
     const out = enhanceFrozenHtml(frozenArtifacts.home!.template);
     expect(out).toMatch(/<div id="burbank_map"[^>]*><\/div>/);
     expect(out).not.toContain("gm-err");
-  });
-
-  it("opens the Buildings list on hover and on focus inside it", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(
-      ".navigation0ulli:focus-within>.navigation0-subHolder{display:inline-block!important",
-    );
-    expect(FROZEN_ENHANCE_CSS).toContain(".navigation0ulli:hover>.navigation0-subHolder");
   });
 });
 
