@@ -233,6 +233,18 @@ describe("substitute — live's image widths", () => {
     expect(sized("https://example.com/a.jpg", 5000)).toContain("example.com/a.jpg')");
   });
 
+  it("caps a photo whose original is wider than live ever serves at 1920", () => {
+    // 3100 Thornton's hero: its tag records the original's 4950.
+    const hero = '<div data-size="4950" style="background-image:url(⟦i:k⟧)">';
+    const out = substitute(
+      hero,
+      new Map([
+        ["k", { url: "https://images.prismic.io/r/h.jpg?auto=format", width: 4950, height: 2599 }],
+      ]),
+    );
+    expect(out).toContain("h.jpg?auto=format&amp;w=1920')");
+  });
+
   it("caps every image on every page at its tag's width", () => {
     for (const [uid, { template }] of Object.entries(frozenArtifacts)) {
       const keys = [...template.matchAll(/url\(⟦i:([^⟧]+)⟧\)/g)].map((m) => m[1]!);

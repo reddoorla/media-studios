@@ -160,25 +160,32 @@ function withCrop(value: SlotValue | undefined, crop: Crop | undefined): string 
   return `${url}${url.includes("?") ? "&" : "?"}rect=${x},${y},${w},${h}`;
 }
 
-/** Each image token's `data-size`: the width live's builder serves it at. */
+/**
+ * The widest live's builder serves a photo, at any viewport: its loader asks
+ * its CDN for a width bucket by viewport (`w:600` on a phone), never above
+ * this.
+ */
+export const MAX_IMAGE_WIDTH = 1920;
+
+/** Each image token's cap: its tag's `data-size` (the original's own width,
+ *  as live's builder recorded it), but no more than live ever serves. */
 function sizesOf(template: string): Map<string, number> {
   const sizes = new Map<string, number>();
   for (const m of template.matchAll(BG_TAG_RE)) {
     const n = Number(/\bdata-size="(\d+)"/.exec(m[0])?.[1]);
-    if (n > 0) sizes.set(m[3]!, n);
+    if (n > 0) sizes.set(m[3]!, Math.min(n, MAX_IMAGE_WIDTH));
   }
   return sizes;
 }
 
 /**
  * The url capped at live's width for that image, as Prismic's `w=<n>`. Live's
- * builder never sends an original: it serves each image at the width its tag
- * records in `data-size` (1920 for a full-bleed photo, 59 for the play glyph)
- * or narrower on a phone. Prismic's CDN serves the original unless asked, so
- * 3100 Thornton's page sent a 3.1MB photo to a phone, and its Lighthouse
- * performance fell from live's 94 to 75 (P5, LCP 17s). Left as it is on any
- * other host, when the url already names a width (an editor's crop in Prismic
- * does), or when the image is no wider than that already.
+ * builder never sends a full original: it serves each photo resized, 1920 wide
+ * at most and narrower on a phone. Prismic's CDN serves the original unless
+ * asked, so 3100 Thornton's page sent its 4950-wide hero, 3.1MB, to a phone,
+ * and Lighthouse mobile performance read 75 against live's 94 (P5, LCP 17s).
+ * Left as it is on any other host, when the url already names a width (an
+ * editor's crop in Prismic does), or when the image is no wider than the cap.
  */
 function withSize(
   url: string | undefined,
