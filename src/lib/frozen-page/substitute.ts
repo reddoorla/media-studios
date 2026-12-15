@@ -4,7 +4,7 @@
 // `url(...)` for backgrounds, or bare in a `src`/`href`). This is the inverse.
 // The token grammar is single-sourced there; kept in lockstep by the gate tests.
 
-import altText from "../../../scripts/seed/alt-text.json";
+import decorativeMedia from "./decorative-media.json";
 
 export interface SlotValue {
   /** For text slots — already HTML-safe (see FrozenPage). */
@@ -28,13 +28,12 @@ export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
  * field carries, since Prismic fills an empty image alt from the asset's library
  * alt, so an editor cannot clear it to mark one decorative; the record decides.
  * Each frozen tag names its media file in `data-media` (review round 1: the
- * Tower's slot-key list covered five of this site's images).
+ * Tower's slot-key list covered five of this site's images). The ids are
+ * `decorative-media.json`, generated from the record so the record itself
+ * (titles, review notes) never ships to the browser (review round 2); a test
+ * keeps the two in step.
  */
-export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set(
-  Object.entries(altText as Record<string, { decorative?: boolean }>)
-    .filter(([, entry]) => entry.decorative)
-    .map(([media]) => media),
-);
+export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set(decorativeMedia);
 
 const mediaOf = (tag: string): string | undefined => /\bdata-media="([^"]+)"/.exec(tag)?.[1];
 
@@ -56,13 +55,32 @@ const BG_TAG_RE =
 export function annotateAlts(template: string, values: Map<string, SlotValue>): string {
   return template.replace(
     BG_TAG_RE,
-    (tag, name: string, attrs: string, key: string, rest: string) => {
+    (tag, name: string, attrs: string, key: string, rest: string, offset: number) => {
       const media = mediaOf(tag);
       const alt = media && DECORATIVE_MEDIA.has(media) ? "" : values.get(key)?.alt?.trim();
       if (!alt || /\brole=/.test(tag)) return tag;
-      return `<${name}${attrs}${rest} role="img" aria-label="${escapeAttr(alt)}">`;
+      const label = `role="img" aria-label="${escapeAttr(alt)}"`;
+      // An element holding a link (a data-link tile, the hero under its play
+      // button) cannot itself be an image: an image's content is
+      // presentational, so the link inside would be hidden (axe
+      // nested-interactive, review round 2). Its alt goes on an empty child.
+      if (holdsLink(template, offset + tag.length, name)) return `${tag}<span ${label}></span>`;
+      return `<${name}${attrs}${rest} ${label}>`;
     },
   );
+}
+
+/** Whether the element opened just before `from` (a `<name>`) contains a link. */
+function holdsLink(html: string, from: number, name: string): boolean {
+  const re = new RegExp(`<(/?)${name}\\b[^>]*>|<a\\b`, "g");
+  re.lastIndex = from;
+  let depth = 1;
+  for (let m = re.exec(html); m; m = re.exec(html)) {
+    if (m[0].startsWith("<a")) return true;
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return false;
+  }
+  return false;
 }
 
 /** Only an http(s) or root-relative URL reaches the markup. A slot's
@@ -86,14 +104,42 @@ function cssUrl(url: string | undefined): string {
 }
 
 /**
+ * Live's builder crops some images before it serves them: the tag says so in
+ * `data-opt="crop:<w>x<h>x<x>x<y>"` (2233 Ontario's hero: the top 1920x1000 of
+ * a 1920x1080 photo), and the page frames that crop. Prismic's image CDN takes
+ * the same crop as `rect=<x>,<y>,<w>,<h>` (review round 2, lens B: without it
+ * the hero showed 8% more width and the building looked smaller).
+ */
+function cropsOf(template: string): Map<string, string> {
+  const crops = new Map<string, string>();
+  for (const m of template.matchAll(BG_TAG_RE)) {
+    const c = /\bdata-opt="crop:(\d+)x(\d+)x(\d+)x(\d+)"/.exec(m[0]);
+    if (c) crops.set(m[3]!, `${c[3]},${c[4]},${c[1]},${c[2]}`);
+  }
+  return crops;
+}
+
+/** The url with Prismic's `rect` crop, on Prismic's image host only. */
+function withCrop(url: string | undefined, rect: string | undefined): string | undefined {
+  if (!url || !rect || !/^https:\/\/images\.prismic\.io\//.test(url)) return url;
+  const bare = url.replace(/([?&])rect=[^&]*&?/, "$1").replace(/[?&]$/, "");
+  return `${bare}${bare.includes("?") ? "&" : "?"}rect=${rect}`;
+}
+
+/**
  * Replace every slot token in `template` with its value from `values`. A missing
  * key resolves to empty (never leaves a raw token). CSS `url(...)` image tokens
  * are quoted so query-string commas (`?auto=format,compress`) stay valid.
  */
 export function substitute(template: string, values: Map<string, SlotValue>): string {
+  const crops = cropsOf(template);
   return annotateAlts(template, values)
     .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
-    .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(cssUrl(values.get(key)?.url))}')`)
+    .replace(
+      IMG_URL_RE,
+      (_, key: string) =>
+        `url('${escapeAttr(cssUrl(withCrop(values.get(key)?.url, crops.get(key))))}')`,
+    )
     .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)));
 }
 

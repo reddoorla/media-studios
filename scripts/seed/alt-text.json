@@ -19,10 +19,10 @@
   },
   "a73600fd-2395-40eb-b681-dcad4ea12e12.png": {
     "title": "Play.png",
-    "alt": "Play video",
-    "decorative": false,
+    "alt": "",
+    "decorative": true,
     "clientReview": true,
-    "note": "Play button (white triangle in a circle) over the home hero; no visible text label. Confirm it starts a video."
+    "note": "Play button (white triangle in a circle) over the home hero. Silent: the link laid over it (enhance.ts linkPlayButton) carries the name \"Play video\" (review round 2)."
   },
   "26d897db-58c4-444d-a195-9369a7c01b62.png": {
     "title": "Line-50px.png",

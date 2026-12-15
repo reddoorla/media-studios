@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_MEDIA, type SlotValue } from "./substitute";
 import { frozenArtifacts } from "./artifacts";
+import { renderFrozen } from "./enhance";
+import { readFileSync } from "node:fs";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
 
@@ -145,11 +147,62 @@ describe("substitute — decorative images", () => {
     }
   });
 
+  it("keeps decorative-media.json in step with the alt-text record", () => {
+    const record = JSON.parse(readFileSync("scripts/seed/alt-text.json", "utf8")) as Record<
+      string,
+      { decorative?: boolean }
+    >;
+    const fromRecord = Object.keys(record).filter((m) => record[m]!.decorative);
+    expect([...DECORATIVE_MEDIA].sort()).toEqual(fromRecord.sort());
+  });
+
+  it("never makes an element that holds a link an image", () => {
+    // axe nested-interactive: an image's content is presentational, so a link
+    // inside a role="img" element is hidden from assistive technology.
+    for (const [uid, { template }] of Object.entries(frozenArtifacts)) {
+      const values = new Map<string, SlotValue>(
+        tags
+          .filter((t) => t.uid === uid)
+          .map((t) => [t.key, { url: "https://x/i.png", alt: "Alt" }]),
+      );
+      const doc = new DOMParser().parseFromString(renderFrozen(template, values), "text/html");
+      expect([...doc.querySelectorAll('[role="img"] a')].length, uid).toBe(0);
+      // The alt is kept, on an empty child beside the link.
+      if (uid !== "home") continue;
+      expect(
+        doc.querySelector('#page-block-0 > span[role="img"]')?.getAttribute("aria-label"),
+      ).toBe("Alt");
+    }
+  });
+
   it("names every other image from its alt", () => {
     const named = tags.filter((t) => !DECORATIVE_MEDIA.has(t.media));
     expect(named.length).toBeGreaterThan(0);
     for (const { tag, key } of named) {
       expect(substitute(tag, withAlt(key)), tag).toContain('aria-label="Typed by an editor"');
     }
+  });
+});
+
+describe("substitute — live's image crops", () => {
+  const hero = frozenArtifacts["2233-ontario"]!.template.match(
+    /<[a-z][^>]*data-opt="crop:1920x1000x0x0"[^>]*url\(⟦i:([^⟧]+)⟧\)[^>]*>/,
+  )!;
+  const out = (url: string) => substitute(hero[0], new Map([[hero[1]!, { url }]]));
+
+  it("crops 2233 Ontario's hero as live serves it", () => {
+    expect(out("https://images.prismic.io/r/hero.jpg?auto=format,compress")).toContain(
+      "hero.jpg?auto=format,compress&amp;rect=0,0,1920,1000",
+    );
+  });
+
+  it("replaces a crop the URL already carries", () => {
+    const html = out("https://images.prismic.io/r/hero.jpg?rect=0,0,10,10&w=5");
+    expect(html).toContain("hero.jpg?w=5&amp;rect=0,0,1920,1000");
+    expect(html).not.toContain("rect=0,0,10,10");
+  });
+
+  it("leaves an image on any other host as it is", () => {
+    expect(out("https://example.com/hero.jpg")).toContain("url('https://example.com/hero.jpg')");
   });
 });

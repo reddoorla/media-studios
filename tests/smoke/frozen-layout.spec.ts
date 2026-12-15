@@ -29,6 +29,28 @@ test("the starter's base styles stay off the frozen page", async ({ page }) => {
   expect(got).toEqual({ gutter: "auto", lineHeight: "normal", underline: "underline" });
 });
 
+test(
+  "after a band takes a visitor to the next building, the nav still follows the scroll",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, 1280, "/3100-thornton");
+    await page.waitForLoadState("networkidle");
+    await page.locator('[data-link="/3355-empire"]').first().click();
+    await expect(page).toHaveURL(/\/3355-empire$/);
+    await page.mouse.wheel(0, 1500);
+    await expect(page.locator("nav .navigation0h-d").first()).toBeInViewport();
+  },
+);
+
+test("the hero's play button starts the film", { tag: "@smoke" }, async ({ page }) => {
+  await open(page, 1280, "/");
+  await page.waitForLoadState("networkidle");
+  await page.locator("a.rd-play").click();
+  await expect
+    .poll(() => page.locator("#page-block-7 video").evaluate((v: HTMLVideoElement) => v.paused))
+    .toBe(false);
+});
+
 test.describe("with scripting off", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -158,4 +180,20 @@ test("the Buildings list shows each name on one line, as live's does", async ({ 
     );
     expect(rows, String(width)).toEqual([1, 1, 1, 1, 1]);
   }
+});
+
+test("the open phone menu's links fill their rows and the page stays put, as live's do", async ({
+  page,
+}) => {
+  await open(page, 390, "/");
+  await page.locator("#navigation0-menu label").click();
+  const width = await page
+    .locator("nav .navigation0h-d a.data-hashlink")
+    .first()
+    .evaluate((a) => a.getBoundingClientRect().width);
+  expect(width).toBeGreaterThan(300);
+  await page.mouse.move(195, 700);
+  await page.mouse.wheel(0, 1500);
+  await page.waitForTimeout(300);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });

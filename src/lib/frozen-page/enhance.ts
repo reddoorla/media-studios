@@ -381,6 +381,15 @@ export const FROZEN_ENHANCE_CSS = [
   // it works without JS and from the keyboard. `!important` beats the
   // freeze's inline `display:none`.
   ".navigation0h-d .navigation0ulli:hover>.navigation0-subHolder,.navigation0h-d .navigation0ulli:focus-within>.navigation0-subHolder{display:inline-block!important;position:absolute;z-index:10;left:10px;top:calc(100% - 10px);min-width:75px}",
+  // Live's script locks the page under the open phone menu (body
+  // `overflow:hidden`); the checkbox does it here, with or without JS (review
+  // round 2, lens B: the page scrolled underneath).
+  "body:has(#navigation0-menuicon:checked){overflow:hidden}",
+  // The nav's hover underline (`.navigation0right .navigation0ullia:hover`,
+  // a border and a line 4px below) never reaches live's Buildings list,
+  // which its script moves out of the nav; here the list stays in place, so
+  // keep the underline off it (review round 2, lens B).
+  ".navigation0-subHolder .navigation0ullia:hover{border-bottom:0}.navigation0-subHolder .navigation0ullia:hover:before{content:none}",
   // Live's script makes each item a left-aligned block on one line (measured
   // at 1280: a 133px list, 46px rows); the nav's `text-align:right` and the
   // items' `inline-block` otherwise wrap every name in two (review round 1).
@@ -391,7 +400,7 @@ export const FROZEN_ENHANCE_CSS = [
   // same styles at the stylesheet's own mobile breakpoint. The closed mobile
   // bar's logo link likewise.
   ".navigation0h-m .navigation0ullia{padding:20px;margin:0;display:block}.navigation0h-m .navigation0ulli{display:block;white-space:normal;list-style-type:none}",
-  "@media (max-width:800px){.navigation0h-d .navigation0ullia{font-weight:400;padding:20px;margin:0;border:0}.navigation0h-d .navigation0ulli{display:block;white-space:normal}}",
+  "@media (max-width:800px){.navigation0h-d .navigation0ullia{display:block;font-weight:400;padding:20px;margin:0;border:0}.navigation0h-d .navigation0ulli{display:block;white-space:normal}}",
   // Tailwind's preflight (`@layer base`) restyles every element the template's
   // CSS leaves to the browser: border-box sizing, a solid zero border, list
   // margins, link underlines, block images. Live has none of it. The order
@@ -426,5 +435,8 @@ export const FROZEN_ENHANCE_CSS = [
   // live already makes `position:relative`, and shows keyboard focus. z-index
   // 3 clears the bands' own `.block-holder` (2) and stays under the nav (10).
   ".rd-datalink{position:absolute;inset:0;z-index:3}",
-  ".rd-datalink:focus-visible{outline:2px solid #004f73;outline-offset:-4px}",
+  // A white ring inside a dark one, so one of the two clears 3:1 on any
+  // ground: the dark ring alone measured 1.48:1 on the teal Buildings band
+  // (review round 2, lens B).
+  ".rd-datalink:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 6px #004f73}",
 ].join("");

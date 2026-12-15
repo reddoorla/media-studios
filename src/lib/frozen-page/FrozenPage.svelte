@@ -122,8 +122,8 @@
     // its legend chips (frozen-map.ts).
     cleanups.push(hydrateFrozenMap());
 
-    // The amenities slider: the freeze pins it to its first slide; this
-    // rebinds its arrows and auto-advance (carousel.ts).
+    // A frozen slider's arrows and auto-advance (carousel.ts, the shared
+    // pipeline's). Media Studios has none, so this binds nothing here.
     cleanups.push(hydrateCarousels());
 
     return () => {
