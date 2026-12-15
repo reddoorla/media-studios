@@ -48,7 +48,10 @@ export function namePortfolioLink(html: string): string {
   return html.replace(
     /<a class="footer0ullia" href="https:\/\/www\.theburbankportfolio\.com\/">([\s\S]*?)<\/a>/,
     (whole, inner: string) => {
-      const hasName = /aria-label="/.test(inner) || inner.replace(/<[^>]*>/g, "").trim() !== "";
+      // Text between tags, if any: a test, not a sanitizer (nothing is
+      // removed from the markup).
+      const hasText = /(?:^|>)[^<]*[^\s<][^<]*(?=<|$)/.test(inner);
+      const hasName = /aria-label="/.test(inner) || hasText;
       if (hasName) return whole;
       return whole.replace("<a class=", `<a aria-label="${PORTFOLIO_LINK_NAME}" class=`);
     },
