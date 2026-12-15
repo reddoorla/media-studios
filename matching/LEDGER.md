@@ -85,3 +85,13 @@ The entries above stand as written; these correct and complete them.
 - [a11y] building tiles — corrects round 3's line above in two ways. The caption bar sits beside the tile's link, inside the tile, not inside the link (the link is an empty overlay). And round 3 hid only bars the builder had also marked `data-link`; 2255 Ontario's two bars are not, so both its tiles still read their names twice (round 4, lens B). Now every named photo tile's caption block (`<id>-item-0`, `blocks1`) is hidden, whatever its attributes. The caption is editable in Prismic, but the link's name is the fixed name of the building it goes to; on all five pages today the two are the same.
 - [a11y] tile focus ring — the TBP FIT link on `/` is its 20×21px icon alone, and the 9px of inset rings covered it; that link's white and dark rings are drawn outside it instead.
 - [patch] client-side navigation — the home route is keyed on its data too, so a preview refresh that changes only its slots rebinds the sticky nav and the menu.
+
+## 2026-12-15, P5 gate on the deploy preview of `8ddecf0`
+
+The gate (`gate.sh`, 1440/900/834/390, all six pages, threshold 0.1, no masks) fails only on these, every one recorded above or here:
+
+- the darkened gradient grounds: home's "FUEL YOUR EVERYDAY" band (44 to 47% of its pixels) and each building's specifications band ("Class A Office Building", 81 to 89%), the [a11y] gradient grounds line;
+- home's map band ("Be part of the community", 84 to 88%), the MapLibre map;
+- the footer, 5.7% taller at 834 and up (4.8% at 390, under the 5% limit), the [patch] privacy link.
+- [floor] building heroes (`top`, 15 to 31% of pixels, mean dE 5 to 12) — the same original photo, framed identically, re-encoded by Prismic's image CDN (`auto=format,compress`) where live's builder serves its own resize: at 1:1 the preview's is a little sharper and more saturated, neither has artifacts the other lacks. Home's hero passes. Not a defect; any photo an editor replaces goes the same way.
+- [instrument] home's film at 390 ("A Property Within", 32.9%) failed once, on the first run: the capture caught the video before its first frame was drawn (white, against live's black). Both sides load it fully (`readyState` 4) at 390 and 1440, and a second run of `home` passed there.
