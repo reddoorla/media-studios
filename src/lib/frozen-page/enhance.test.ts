@@ -6,6 +6,7 @@ import {
   renderFrozen,
   linkDataLinks,
   DATA_LINK_NAMES,
+  FILM_BAND,
   FROZEN_ENHANCE_CSS,
   markMainLandmark,
   fixMenuButton,
@@ -170,7 +171,7 @@ describe.each(PAGES)("the render-time patches on %s", (uid) => {
       );
     }
     // One link per tile: the bar and label nested in a band share it.
-    expect(page().querySelectorAll("a.rd-datalink")).toHaveLength(tiles.length);
+    expect(page().querySelectorAll("a.rd-datalink:not(.rd-play)")).toHaveLength(tiles.length);
   });
 });
 
@@ -199,6 +200,23 @@ describe("the repairs never touch text an editor types", () => {
 
   it("does link a data-link only from the template", () => {
     expect(typed('<div data-link="/x">')).not.toContain("rd-datalink");
+  });
+});
+
+describe("linkPlayButton", () => {
+  it("links the home hero's play button to the film's band, which holds the film", () => {
+    const doc = new DOMParser().parseFromString(
+      renderFrozen(frozenArtifacts.home!.template, new Map()),
+      "text/html",
+    );
+    const link = doc.querySelector<HTMLAnchorElement>("[data-expand-item-ref] > a.rd-play");
+    expect(link?.getAttribute("href")).toBe(`#${FILM_BAND}`);
+    expect(link?.getAttribute("aria-label")).toBeTruthy();
+    expect(doc.querySelector(`#${FILM_BAND} video`)).not.toBeNull();
+  });
+
+  it("adds nothing to a building page, which has no film", () => {
+    expect(renderFrozen(templateOf("3100-thornton"), new Map())).not.toContain("rd-play");
   });
 });
 

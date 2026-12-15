@@ -76,6 +76,17 @@ test.describe("with scripting off", () => {
   );
 
   test(
+    "the hero's play button takes a visitor to the film",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await open(page, 1280, "/");
+      await page.locator("a.rd-play").click();
+      await expect(page).toHaveURL(/#page-block-7$/);
+      await expect(page.locator("#page-block-7 video")).toBeInViewport();
+    },
+  );
+
+  test(
     "the open phone menu lists the five buildings under Buildings",
     { tag: "@smoke" },
     async ({ page }) => {
@@ -110,4 +121,41 @@ test("the closed phone menu button sits 4px from the edge, as live's does", asyn
     () => innerWidth - document.querySelector("#navigation0-menu")!.getBoundingClientRect().right,
   );
   expect(Math.round(right)).toBe(4);
+});
+
+test("the open phone menu's close button sits at the top, as live's does", async ({ page }) => {
+  for (const [width, height] of [
+    [390, 800],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.locator("#navigation0-menu label").click();
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() =>
+            Math.round(document.querySelector("#navigation0-menu")!.getBoundingClientRect().top),
+          ),
+        { message: `${width}x${height}` },
+      )
+      .toBe(10);
+  }
+});
+
+test("the Buildings list shows each name on one line, as live's does", async ({ page }) => {
+  for (const width of [1280, 900]) {
+    await open(page, width, "/3100-thornton");
+    await page.locator("nav .navigation0h-d [data-subnav-target]").first().hover();
+    const rows = await page.$$eval("nav .navigation0h-d .navigation0-subHolder a", (links) =>
+      links.map((a) => {
+        // Line boxes of the name's text, not of the link: an inline-block
+        // link is one box however many lines its text wraps to.
+        const range = document.createRange();
+        range.selectNodeContents(a);
+        return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+      }),
+    );
+    expect(rows, String(width)).toEqual([1, 1, 1, 1, 1]);
+  }
 });

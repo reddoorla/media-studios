@@ -281,12 +281,32 @@ export function linkDataLinks(html: string): string {
   );
 }
 
+/** Where the home hero's play button takes a visitor: the film's own band. */
+export const FILM_BAND = "page-block-7";
+
+/**
+ * The home hero's play button (`data-expand-item-ref`) opens live's film in an
+ * overlay, from live's script; here it did nothing (review round 1, lens B). It
+ * links to the film's own band instead, where the same film plays in place:
+ * that works without JS, and with JS `FrozenPage.svelte` starts the film once
+ * the page lands there. A design invention (no overlay), listed in the PR.
+ * LEDGER "[patch] hero play button".
+ */
+export function linkPlayButton(html: string): string {
+  if (!html.includes(`id="${FILM_BAND}"`)) return html;
+  return html.replace(
+    /(<div id="page-block-0-item-0" class="blocks0" style="[^"]*" data-expand-item-ref="0">)/,
+    `$1<a class="rd-datalink rd-play" href="#${FILM_BAND}" aria-label="Play video"></a>`,
+  );
+}
+
 /** All markup repairs, applied to the template before substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   dropGoogleFonts,
   emptyMapMount,
   rewriteCfEmails,
   linkDataLinks,
+  linkPlayButton,
   fixMenuButton,
   nameMenuToggle,
   homeNavAnchors,
@@ -344,7 +364,9 @@ export const FROZEN_ENHANCE_CSS = [
   // Live's script moves the menu button to the top corner when the menu
   // opens (`top:10px; margin-top:0`, measured at 390); the checkbox's checked
   // state does it here, with or without JS.
-  "#navigation0-menuicon:checked~.navigation0-menu{top:10px;margin-top:0}",
+  // `!important`: the button's own inline `top:50%` otherwise wins, and the
+  // close button sat mid-screen (review round 1).
+  "#navigation0-menuicon:checked~.navigation0-menu{top:10px!important;margin-top:0!important}",
   // Keyboard focus that shows. Above 800px the menu checkbox is hidden with
   // its menu, so it leaves the tab order instead of being an invisible stop;
   // below, its focus rings the menu button. The Buildings trigger is
@@ -359,6 +381,10 @@ export const FROZEN_ENHANCE_CSS = [
   // it works without JS and from the keyboard. `!important` beats the
   // freeze's inline `display:none`.
   ".navigation0h-d .navigation0ulli:hover>.navigation0-subHolder,.navigation0h-d .navigation0ulli:focus-within>.navigation0-subHolder{display:inline-block!important;position:absolute;z-index:10;left:10px;top:calc(100% - 10px);min-width:75px}",
+  // Live's script makes each item a left-aligned block on one line (measured
+  // at 1280: a 133px list, 46px rows); the nav's `text-align:right` and the
+  // items' `inline-block` otherwise wrap every name in two (review round 1).
+  "@media not all and (max-width:800px){.navigation0h-d .navigation0-subHolder{text-align:left}.navigation0h-d .navigation0-subHolder>.navigation0ulli{display:block;white-space:nowrap}}",
   "@media (max-width:800px){.navigation0h-d .navigation0ulli:hover>.navigation0-subHolder,.navigation0h-d .navigation0ulli:focus-within>.navigation0-subHolder{display:block!important;position:static}}",
   // In the open mobile menu live's script swaps the links to their `-m`
   // classes (weight 400, 20px padding, no margin); give the frozen links the
@@ -375,7 +401,9 @@ export const FROZEN_ENHANCE_CSS = [
   // default inside the frozen page only; the template's own CSS is unlayered
   // and still wins over it.
   "@layer properties,theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root *,.frozen-root ::before,.frozen-root ::after{all:revert}}",
-  "@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}",
+  // Live scrolls without smoothing (`scroll-behavior:auto`); the starter's
+  // base `html` rule smooths it, so set it back (review round 1).
+  "html{scroll-behavior:auto}",
   // Map legend plus/minus glyph: the live CSS centers the horizontal bar at
   // 50% of the chip but hardcodes the vertical bar at top:10px (and the active
   // collapse at 17px) — correct only for a 34px chip, so the cross sits

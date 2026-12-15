@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
-  import { renderFrozen, FROZEN_ENHANCE_CSS } from "$lib/frozen-page/enhance";
+  import { FILM_BAND, renderFrozen, FROZEN_ENHANCE_CSS } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { styleTag, type SlotValue } from "$lib/frozen-page/substitute";
@@ -75,6 +75,18 @@
       document.addEventListener("click", closeMenu);
       cleanups.push(() => document.removeEventListener("click", closeMenu));
     }
+
+    // The hero's play button links to the film's band (enhance.ts
+    // `linkPlayButton`); with JS, start the film once the page lands there.
+    const play = (e: Event) => {
+      if (!(e.target as HTMLElement).closest("a.rd-play")) return;
+      document
+        .querySelector<HTMLVideoElement>(`#${FILM_BAND} video`)
+        ?.play()
+        .catch(() => {});
+    };
+    document.addEventListener("click", play);
+    cleanups.push(() => document.removeEventListener("click", play));
 
     const reduced =
       typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
