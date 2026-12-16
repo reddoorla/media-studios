@@ -190,10 +190,16 @@ const config = {
         // Cloudflare Turnstile contact-form widget (enable via PUBLIC_TURNSTILE_SITE_KEY).
         "https://challenges.cloudflare.com",
       ],
-      // Google Fonts stylesheet host (paired with fonts.gstatic.com under
-      // font-src). Self-hosted fonts need nothing extra.
-      "style-src": ["self", "unsafe-inline", "https://fonts.googleapis.com"],
-      "img-src": ["self", "data:", "https://*.prismic.io"],
+      // Montserrat is self-hosted (static/fonts): no Google Fonts host. The
+      // frozen templates still carry live's Google Fonts <link> (enhance.ts
+      // strips it at render); the policy refuses it too, so no visitor's
+      // browser asks Google even if the strip ever misses.
+      "style-src": ["self", "unsafe-inline"],
+      // tiles.openfreemap.org: the frozen home page's MapLibre map style, its
+      // vector tiles, glyphs and sprites (src/lib/frozen-page/frozen-map.ts).
+      // No blob: anywhere: the worker is a same-origin file (setWorkerUrl in
+      // frozen-map.ts).
+      "img-src": ["self", "data:", "https://*.prismic.io", "https://tiles.openfreemap.org"],
       // Prismic hosts non-image media (e.g. .mp4 assets) on
       // <repo>.cdn.prismic.io — first-party content, same origin family as
       // images.prismic.io already allowed under img-src.
@@ -205,8 +211,12 @@ const config = {
         // Cloudflare Turnstile renders its challenge in an iframe from this host.
         "https://challenges.cloudflare.com",
       ],
-      "connect-src": ["self", "https://*.prismic.io"],
-      "font-src": ["self", "data:", "https://fonts.gstatic.com"],
+      "connect-src": ["self", "https://*.prismic.io", "https://tiles.openfreemap.org"],
+      // MapLibre GL runs its tile parser in a Web Worker, loaded from the
+      // same-origin file frozen-map.ts points it at with setWorkerUrl.
+      "worker-src": ["self"],
+      "child-src": ["self"],
+      "font-src": ["self", "data:"],
       "base-uri": ["self"],
       "form-action": ["self"],
       "frame-ancestors": ["self"],

@@ -1,3 +1,4 @@
+import { frozenArtifacts } from "$lib/frozen-page/artifacts";
 import { isNetlifyMirrorHost } from "$lib/indexability";
 import { PRIVACY_PATH, PRIVACY_POLICY_DRAFT } from "$lib/privacy/policy";
 import { createClient, isPlaceholderRepo } from "$lib/prismicio";
@@ -10,16 +11,14 @@ export const prerender = false;
 
 /** Indexable routes that exist in the FILESYSTEM rather than in Prismic.
  *
- *  Everything below is discovered by querying the CMS, which structurally
- *  cannot see a hard-coded route — so /contact, linked from the template's own
- *  chrome and returning 200, was missing from the sitemap entirely. It is also
- *  `prerender = false` (a form action cannot live on a prerendered route), so
- *  no build-output census would have caught it either. Emitted even on an
- *  un-wired placeholder clone, because the route exists there too.
+ *  Everything else is discovered by querying the CMS, which structurally
+ *  cannot see a hard-coded route. Today the only one is /privacy, and only
+ *  once its policy is published (PRIVACY_POLICY_DRAFT off): a draft policy is
+ *  kept out of the index.
  *
  *  Only genuinely public, indexable routes belong here — never /dev/*, the
  *  slice simulator or /preview (see NOINDEX_PREFIXES in $lib/seo). */
-const STATIC_ROUTES = ["/contact", ...(PRIVACY_POLICY_DRAFT ? [] : [PRIVACY_PATH])];
+const STATIC_ROUTES = PRIVACY_POLICY_DRAFT ? [] : [PRIVACY_PATH];
 
 export const GET: RequestHandler = async ({ fetch, url }) => {
   const origin = url.origin;
@@ -27,16 +26,20 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
   // Prismic query per request building a list it would throw away.
   const mirror = isNetlifyMirrorHost(url.hostname);
 
-  // One entry per page document ("home" renders at "/"). Empty on an
-  // unconfigured starter so the route works before Prismic is wired.
+  // One entry per published `frozen_page` document that has a committed
+  // template ("home" renders at "/"); every page of this site is frozen, and
+  // a document with no template is not served. Empty on an unconfigured
+  // starter so the route works before Prismic is wired.
   type Entry = { path: string; lastmod?: string };
   const pageEntries: Entry[] =
     mirror || isPlaceholderRepo
       ? []
-      : (await createClient({ fetch }).getAllByType("page")).map((page) => ({
-          path: page.uid === "home" ? "/" : `/${page.uid}`,
-          lastmod: new Date(page.last_publication_date ?? Date.now()).toISOString(),
-        }));
+      : (await createClient({ fetch }).getAllByType("frozen_page"))
+          .filter((page) => page.uid && Object.hasOwn(frozenArtifacts, page.uid))
+          .map((page) => ({
+            path: page.uid === "home" ? "/" : `/${page.uid}`,
+            lastmod: new Date(page.last_publication_date ?? Date.now()).toISOString(),
+          }));
 
   // A static route carries no <lastmod>. While this was prerendered, build time
   // stood in for it; rendered per request, "now" would claim the page changed on

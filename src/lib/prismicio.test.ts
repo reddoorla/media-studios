@@ -30,6 +30,11 @@ describe("linkResolver", () => {
     expect(linkResolver(doc("page", "our-team"))).toBe("/our-team");
   });
 
+  it("resolves frozen_page docs, this site's pages, the same way", () => {
+    expect(linkResolver(doc("frozen_page", "home"))).toBe("/");
+    expect(linkResolver(doc("frozen_page", "3100-thornton"))).toBe("/3100-thornton");
+  });
+
   it("returns null for non-page types", () => {
     expect(linkResolver(doc("person", "dr-quan"))).toBeNull();
     expect(linkResolver(doc("settings", "x"))).toBeNull();

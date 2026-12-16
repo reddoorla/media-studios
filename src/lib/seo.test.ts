@@ -39,6 +39,29 @@ describe("composeTitle", () => {
   });
 });
 
+// The site is Media Studios', not the template's: no page title may carry the
+// template's brand, and the home page's title is the client's name.
+describe("the brand in page titles", () => {
+  it("never puts the Reddoor brand into a composed title", () => {
+    for (const title of [undefined, "", "Contact", "Privacy Policy"]) {
+      expect(composeTitle(title).toLowerCase(), String(title)).not.toContain("reddoor");
+    }
+  });
+
+  it("titles the home page with the client's name", () => {
+    expect(composeTitle(undefined)).toBe("Media Studios");
+    expect(SITE_NAME).toBe("Media Studios");
+  });
+
+  // Live titles every page "X - Media Studios", and the home page
+  // "Home - Media Studios". Here home is the site's name alone and a building
+  // page names the building once, then the site.
+  it("titles a building page with the building, then the site, once each", () => {
+    expect(composeTitle("Media Studios")).toBe("Media Studios");
+    expect(composeTitle("3100 Thornton")).toBe("3100 Thornton | Media Studios");
+  });
+});
+
 describe("jsonLdScript", () => {
   it("wraps data in an ld+json script tag", () => {
     const out = jsonLdScript({ "@type": "Thing", name: "x" });

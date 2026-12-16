@@ -1,0 +1,124 @@
+{
+  "ref": "https://www.mediastudiosburbank.com",
+  "cand": "http://localhost:5173",
+  "matrix": [
+    1440,
+    900,
+    834,
+    390
+  ],
+  "threshold": 0.1,
+  "maxHeightDelta": 0.05,
+  "scrollPageTime": 250,
+  "refMark": "d6773db8-a3b2-45f4-97f9-d7d28d85d2b8",
+  "candMark": "_app/immutable",
+  "selfHosts": [
+    "media-studios.netlify.app"
+  ],
+  "pages": {
+    "home": {
+      "uid": "home",
+      "ref": "/",
+      "cand": "/",
+      "published": "/",
+      "anchors": [
+        "Media Studios is a 19-acre",
+        "Location",
+        "AmenitiesPRIVATE HEALTH",
+        "FUEL YOUR EVERYDAY",
+        "A Property Within",
+        "A collection of 13 buildings",
+        "Be part of the community",
+        "BurbankBe part of the community",
+        "The Burbank Portfolio",
+        "Come Be A Part Of It.",
+        "Leasing Team"
+      ],
+      "spec": "home",
+      "group": "nav"
+    },
+    "3100-thornton": {
+      "uid": "3100-thornton",
+      "ref": "/3100-thornton",
+      "cand": "/3100-thornton",
+      "published": "/3100-thornton",
+      "anchors": [
+        "Class A Office Building",
+        "Stacking Plan",
+        "Exterior Evening",
+        "Screening Room",
+        "FIT Health Club",
+        "Commissary",
+        "3355 Empire2255 Ontario",
+        "Come Be A Part Of It.",
+        "Leasing Team"
+      ],
+      "spec": "3100-thornton",
+      "group": "nav"
+    },
+    "2255-ontario": {
+      "uid": "2255-ontario",
+      "ref": "/2255-ontario",
+      "cand": "/2255-ontario",
+      "published": "/2255-ontario",
+      "anchors": [
+        "Class A Office Building",
+        "Stacking Plan",
+        "Exterior",
+        "3100 Thornton2233 Ontario",
+        "Come Be A Part Of It.",
+        "Leasing Team"
+      ],
+      "spec": "2255-ontario",
+      "group": "nav"
+    },
+    "2233-ontario": {
+      "uid": "2233-ontario",
+      "ref": "/2233-ontario",
+      "cand": "/2233-ontario",
+      "published": "/2233-ontario",
+      "anchors": [
+        "Class A Office Building",
+        "Stacking Plan",
+        "Exterior",
+        "2255 Ontario3333 Empire",
+        "Come Be A Part Of It.",
+        "Leasing Team"
+      ],
+      "spec": "2233-ontario",
+      "group": "nav"
+    },
+    "3333-empire": {
+      "uid": "3333-empire",
+      "ref": "/3333-empire",
+      "cand": "/3333-empire",
+      "published": "/3333-empire",
+      "anchors": [
+        "Class A Office Building",
+        "Stacking Plan",
+        "Exterior Evening",
+        "2233 Ontario3355 Empire",
+        "Come Be A Part Of It.",
+        "Leasing Team"
+      ],
+      "spec": "3333-empire",
+      "group": "nav"
+    },
+    "3355-empire": {
+      "uid": "3355-empire",
+      "ref": "/3355-empire",
+      "cand": "/3355-empire",
+      "published": "/3355-empire",
+      "anchors": [
+        "Class A Office Building",
+        "Stacking Plan",
+        "Exterior",
+        "3333 Empire3100 Thornton",
+        "Come Be A Part Of It.",
+        "Leasing Team"
+      ],
+      "spec": "3355-empire",
+      "group": "nav"
+    }
+  }
+}
