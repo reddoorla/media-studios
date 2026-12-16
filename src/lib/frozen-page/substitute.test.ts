@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_MEDIA, type SlotValue } from "./substitute";
 import { frozenArtifacts } from "./artifacts";
-import { enhanceFrozenHtml, renderFrozen } from "./enhance";
+import { enhanceFrozenHtml, linkPlayButton, renderFrozen } from "./enhance";
 import { readFileSync } from "node:fs";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
@@ -171,7 +171,11 @@ describe("substitute — decorative images", () => {
       // empty child beside it (1 on home: the hero under its play button; 2 on
       // a building: its two tiles). Counted from the repaired template's own DOM, so a
       // looser link test (any later link) or a stricter one shows here.
-      const tpl = new DOMParser().parseFromString(enhanceFrozenHtml(template), "text/html");
+      // The play link goes in after the template repairs (renderFrozen).
+      const tpl = new DOMParser().parseFromString(
+        linkPlayButton(enhanceFrozenHtml(template)),
+        "text/html",
+      );
       const holders = [...tpl.querySelectorAll<HTMLElement>("[style*='url(⟦i:']")].filter(
         (el) => !DECORATIVE_MEDIA.has(el.dataset.media ?? "") && el.querySelector("a"),
       );

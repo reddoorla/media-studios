@@ -7,6 +7,7 @@ import {
   linkDataLinks,
   DATA_LINK_NAMES,
   FILM_BAND,
+  HERO_FILM_SLOT,
   FROZEN_ENHANCE_CSS,
   markMainLandmark,
   fixMenuButton,
@@ -220,19 +221,39 @@ describe("the repairs never touch text an editor types", () => {
 });
 
 describe("linkPlayButton", () => {
-  it("links the home hero's play button to the film's band, which holds the film", () => {
-    const doc = new DOMParser().parseFromString(
-      renderFrozen(frozenArtifacts.home!.template, new Map()),
-      "text/html",
-    );
-    const link = doc.querySelector<HTMLAnchorElement>("[data-expand-item-ref] > a.rd-play");
-    expect(link?.getAttribute("href")).toBe(`#${FILM_BAND}`);
+  const HERO_FILM = "https://media-studios.cdn.prismic.io/media-studios/hero-film-720.mp4";
+  const playLink = (values: Map<string, { url?: string }>) =>
+    new DOMParser()
+      .parseFromString(renderFrozen(frozenArtifacts.home!.template, values), "text/html")
+      .querySelector<HTMLAnchorElement>("[data-expand-item-ref] > a.rd-play");
+
+  it("links the home hero's play button to the hero's own film, which a script opens in place", () => {
+    const link = playLink(new Map([[HERO_FILM_SLOT, { url: HERO_FILM }]]));
+    expect(link?.getAttribute("href")).toBe(HERO_FILM);
+    expect(link?.hasAttribute("data-rd-film")).toBe(true);
     expect(link?.getAttribute("aria-label")).toBeTruthy();
-    expect(doc.querySelector(`#${FILM_BAND} video`)).not.toBeNull();
+  });
+
+  it("goes to the band's film while the hero's slot holds none", () => {
+    const link = playLink(new Map());
+    expect(link?.getAttribute("href")).toBe(`#${FILM_BAND}`);
+    expect(link?.hasAttribute("data-rd-film")).toBe(false);
+  });
+
+  it("never links an unsafe url", () => {
+    const link = playLink(new Map([[HERO_FILM_SLOT, { url: "javascript:alert(1)" }]]));
+    expect(link?.getAttribute("href")).toBe(`#${FILM_BAND}`);
+  });
+
+  it("keeps an editor's url whole, `$` and quotes included", () => {
+    const url = 'https://example.com/a$&b"c.mp4';
+    expect(playLink(new Map([[HERO_FILM_SLOT, { url }]]))?.getAttribute("href")).toBe(url);
   });
 
   it("adds nothing to a building page, which has no film", () => {
-    expect(renderFrozen(templateOf("3100-thornton"), new Map())).not.toContain("rd-play");
+    expect(
+      renderFrozen(templateOf("3100-thornton"), new Map([[HERO_FILM_SLOT, { url: HERO_FILM }]])),
+    ).not.toContain("rd-play");
   });
 });
 

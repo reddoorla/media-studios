@@ -6,7 +6,11 @@ import {
   TITLES,
   FILM,
   FILM_SOURCE,
+  FILM_FILES,
+  HERO_FILM,
+  HERO_FILM_SLOT,
   buildSlots,
+  filmPlan,
   decodeHtmlText,
   mediaFile,
   pageData,
@@ -44,7 +48,8 @@ for (const { freeze } of Object.values(pages) as { freeze: { slots: { url?: stri
   }
 }
 const film = { id: "film", url: `https://images.prismic.io/media-studios/${FILM}` };
-const data = (uid: string) => pageData(uid, { ...pages[uid], assets, film, altText });
+const heroFilm = { id: "hero-film", url: `https://images.prismic.io/media-studios/${HERO_FILM}` };
+const data = (uid: string) => pageData(uid, { ...pages[uid], assets, film, heroFilm, altText });
 type Slot = {
   key: string;
   kind: string;
@@ -83,8 +88,9 @@ describe("the six documents", () => {
   });
 
   it.each([
-    // uid, slots, images bound, text — the counts the PR body reports
-    ["home", 151, 56, 88],
+    // uid, slots, images bound, text — the counts the PR body reports. Home's
+    // 152 are its template's 151 and the hero's film.
+    ["home", 152, 56, 88],
     ["3100-thornton", 54, 19, 33],
     ["2255-ontario", 48, 16, 30],
     ["2233-ontario", 48, 16, 30],
@@ -98,9 +104,11 @@ describe("the six documents", () => {
   });
 
   it.each(PAGES)("%s fills every token its template names, once", (uid) => {
-    expect(slots(uid).map((s) => s.key)).toEqual(
-      templateSlots(pages[uid].template).map((s: { key: string }) => s.key),
-    );
+    expect(slots(uid).map((s) => s.key)).toEqual([
+      ...templateSlots(pages[uid].template).map((s: { key: string }) => s.key),
+      // The hero's film, which no token names: live's markup holds no video there.
+      ...(uid === "home" ? [HERO_FILM_SLOT] : []),
+    ]);
   });
 
   it.each(PAGES)("%s holds plain text, with no HTML entity left in it", (uid) => {
@@ -117,10 +125,17 @@ describe("the six documents", () => {
     );
   });
 
-  it("binds the film to the home page's video slot", () => {
+  it("binds the band's film to the home page's video slot, and the hero's film to its own", () => {
     expect(slots("home").filter((s) => s.media_url)).toEqual([
       expect.objectContaining({ kind: "image", media_url: film.url }),
+      { key: HERO_FILM_SLOT, kind: "image", text: [], image: {}, media_url: heroFilm.url },
     ]);
+  });
+
+  it("gives no building page a hero film", () => {
+    for (const uid of PAGES.filter((u: string) => u !== "home")) {
+      expect(slots(uid).map((s) => s.key)).not.toContain(HERO_FILM_SLOT);
+    }
   });
 
   it("gives every bound image its written alt text, or none for a decorative one", () => {
@@ -146,5 +161,38 @@ describe("the six documents", () => {
     expect(() => buildSlots({ template: "⟦t:nope⟧", freeze: [], assets, film, altText })).toThrow(
       /no slot nope/,
     );
+  });
+});
+
+describe("filmPlan", () => {
+  const library = FILM_FILES.map((filename: string) => ({
+    id: `id-${filename}`,
+    url: `https://images.prismic.io/media-studios/${filename}`,
+    filename,
+  }));
+
+  it("uploads nothing on a second run, when the library holds both films and posters", () => {
+    const { found, uploads } = filmPlan(library, "/films");
+    expect(uploads).toEqual([]);
+    expect(found.get(HERO_FILM)?.id).toBe(`id-${HERO_FILM}`);
+  });
+
+  it("uploads the hero's film from the film directory when the library lacks it", () => {
+    const { uploads } = filmPlan(
+      library.filter((a: { filename: string }) => a.filename !== HERO_FILM),
+      "/films",
+    );
+    expect(uploads).toEqual([
+      { file: HERO_FILM, title: HERO_FILM, source: { path: `/films/${HERO_FILM}` } },
+    ]);
+  });
+
+  it("stops when a film is missing and no film directory is given", () => {
+    expect(() =>
+      filmPlan(
+        library.filter((a: { filename: string }) => a.filename !== HERO_FILM),
+        undefined,
+      ),
+    ).toThrow(/not uploaded/);
   });
 });

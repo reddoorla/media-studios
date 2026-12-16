@@ -1,4 +1,4 @@
-import { substitute, type SlotValue } from "./substitute";
+import { escapeAttr, safeUrl, substitute, type SlotValue } from "./substitute";
 
 // Render-time repairs for the frozen live-page markup, each one a line in the
 // matching ledger ("2026-12-15, the six frozen pages"). The committed
@@ -295,22 +295,40 @@ export function linkDataLinks(html: string): string {
   );
 }
 
-/** Where the home hero's play button takes a visitor: the film's own band. */
+/** The film's band lower on the home page, which plays its own film (`cb588e7c-…`). */
 export const FILM_BAND = "page-block-7";
 
 /**
- * The home hero's play button (`data-expand-item-ref`) opens live's film in an
- * overlay, from live's script; here it did nothing (review round 1, lens B). It
- * links to the film's own band instead, where the same film plays in place:
- * that works without JS, and with JS `FrozenPage.svelte` starts the film once
- * the page lands there. A design invention (no overlay), listed in the PR.
- * LEDGER "[patch] hero play button".
+ * The home hero's own film: a slot of its own on `home`, since live's markup
+ * holds no video there (scripts/seed `HERO_FILM_SLOT`, the same key).
  */
-export function linkPlayButton(html: string): string {
+export const HERO_FILM_SLOT = "rd.hero-film";
+
+/** The hero film's url, when its slot holds one a page may link to. */
+export function heroFilmUrl(values: Map<string, SlotValue>): string {
+  return safeUrl(values.get(HERO_FILM_SLOT)?.url);
+}
+
+/**
+ * The home hero's play button (`data-expand-item-ref`). On live its script
+ * opens the hero's own film (`48330707-…`, not the band's) in a full-screen
+ * overlay. Here the glyph becomes a link to that film's file, so without JS a
+ * visitor still gets the right film; with JS `FrozenPage.svelte` opens it in
+ * an overlay instead (`data-rd-film`). Until the slot holds a film (a
+ * document published before it had one, or an editor clearing it) the link
+ * goes to the band's film, as it did before: a film, never a dead glyph.
+ * The 12-16 correction: until then it always went to the band, which plays
+ * a different film (LEDGER "[patch] hero play button").
+ */
+export function linkPlayButton(html: string, filmUrl = ""): string {
   if (!html.includes(`id="${FILM_BAND}"`)) return html;
+  const link = filmUrl
+    ? `<a class="rd-datalink rd-play" href="${escapeAttr(filmUrl)}" aria-label="Play video" data-rd-film>`
+    : `<a class="rd-datalink rd-play" href="#${FILM_BAND}" aria-label="Play video">`;
   return html.replace(
-    /(<div id="page-block-0-item-0" class="blocks0" style="[^"]*" data-expand-item-ref="0">)/,
-    `$1<a class="rd-datalink rd-play" href="#${FILM_BAND}" aria-label="Play video"></a>`,
+    /<div id="page-block-0-item-0" class="blocks0" style="[^"]*" data-expand-item-ref="0">/,
+    // A function, so a `$` in an editor's url is never a replacement pattern.
+    (holder) => `${holder}${link}</a>`,
   );
 }
 
@@ -320,7 +338,6 @@ const REPAIRS: ReadonlyArray<(html: string) => string> = [
   emptyMapMount,
   rewriteCfEmails,
   linkDataLinks,
-  linkPlayButton,
   fixMenuButton,
   nameMenuToggle,
   homeNavAnchors,
@@ -336,12 +353,15 @@ export function enhanceFrozenHtml(html: string): string {
 }
 
 /**
- * A frozen page's markup: the repairs on the template, then the slot values,
- * then the one repair that depends on them (the portfolio link is named only
- * when its logo has no alt of its own).
+ * A frozen page's markup: the repairs on the template, then the play button
+ * (its target is the hero film's slot), then the slot values, then the one
+ * repair that depends on them (the portfolio link is named only when its logo
+ * has no alt of its own). The play link goes in before substitution, so the
+ * hero's alt text lands on a child beside it (substitute.ts `annotateAlts`).
  */
 export function renderFrozen(template: string, values: Map<string, SlotValue>): string {
-  return namePortfolioLink(substitute(enhanceFrozenHtml(template), values));
+  const repaired = linkPlayButton(enhanceFrozenHtml(template), heroFilmUrl(values));
+  return namePortfolioLink(substitute(repaired, values));
 }
 
 /**

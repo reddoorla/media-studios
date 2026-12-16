@@ -11,6 +11,10 @@
     /** id of an element inside the modal (usually its heading) that names it. */
     labelledby?: string;
     class?: string;
+    /** A white sheet over the whole viewport instead of a centred card: no
+     *  backdrop, no padding round the content, a black 24px close glyph. For
+     *  content that is the whole view, such as a film. */
+    fullscreen?: boolean;
     children?: Snippet;
   }
 
@@ -20,6 +24,7 @@
     label,
     labelledby,
     class: passedClasses = "",
+    fullscreen = false,
     children,
   }: ModalProps = $props();
 
@@ -115,23 +120,33 @@
   onclick={handleBackdropClick}
   aria-label={label}
   aria-labelledby={labelledby}
-  class="m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm open:animate-[fade-in_200ms_ease-out]"
+  class={fullscreen
+    ? "m-0 h-full max-h-none w-full max-w-none bg-white p-0 backdrop:bg-white"
+    : "m-auto w-[calc(100%-2rem)] max-w-lg bg-transparent p-0 backdrop:bg-black/50 backdrop:backdrop-blur-sm open:animate-[fade-in_200ms_ease-out]"}
 >
   <div
-    class="relative bg-white rounded-lg shadow-xl w-full max-h-[90vh] overflow-y-auto {passedClasses}"
+    class={fullscreen
+      ? `relative h-full w-full ${passedClasses}`
+      : `relative bg-white rounded-lg shadow-xl w-full max-h-[90vh] overflow-y-auto ${passedClasses}`}
   >
-    <!-- 44px hit target around the 20px glyph (WCAG 2.5.8); same pattern as Nav.svelte. -->
+    <!-- 44px hit target around the glyph (WCAG 2.5.8); same pattern as Nav.svelte. -->
     <button
       type="button"
       onclick={close}
-      class="absolute top-2 right-2 flex min-h-11 min-w-11 items-center justify-center text-dark/60 hover:text-dark transition cursor-pointer"
+      class={fullscreen
+        ? "absolute top-0 right-[30px] z-[1] flex min-h-11 min-w-11 items-center justify-center text-black cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004f73]"
+        : "absolute top-2 right-2 flex min-h-11 min-w-11 items-center justify-center text-dark/60 hover:text-dark transition cursor-pointer"}
       aria-label="Close"
     >
-      <X size={20} />
+      <X size={fullscreen ? 24 : 20} />
     </button>
-    <div class="p-8">
+    {#if fullscreen}
       {@render children?.()}
-    </div>
+    {:else}
+      <div class="p-8">
+        {@render children?.()}
+      </div>
+    {/if}
   </div>
 </dialog>
 

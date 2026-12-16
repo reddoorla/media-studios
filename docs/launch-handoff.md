@@ -13,6 +13,7 @@ Each of the six live pages is the live page's own markup and stylesheet, frozen,
 - **Images:** the alt text is the image field's own (written for review: question 6 below). The amenity icons beside their labels, the outline building drawings beside the specification labels, the two rules and the prev/next arrows are decorative and silent whatever alt they carry.
 - **Not editable in Prismic:** the two email addresses and the numbers the two phone links dial (the slots change only the text shown); the links' targets; the nav's band links.
 - **Three slots show nothing.** The home page's map band carries two text slots from live's dead Google map ("Oops! Something went wrong." and its message) and a hidden font-measuring string Google's script left in the page ("BESbswy"). The port draws its own map, so none of the three renders. Editing them changes nothing a visitor sees.
+- **Two films on the home page, each its own slot.** The band's film is the `<video>` slot in page order; the hero's film, which live's play button opens, is the last slot, `rd.hero-film`. Each holds a media URL: to replace a film, upload the new file to the media library and paste its URL. While `rd.hero-film` is empty, the hero's play button goes to the band's film instead.
 - A Prismic publish rebuilds the site through the Netlify build hook; the change is live a few minutes later.
 
 ## Questions for the client
@@ -21,7 +22,7 @@ Each of the six live pages is the live page's own markup and stylesheet, frozen,
 2. **3,200,000 or 3,100,000 SF?** "A Property Within" says the Burbank Portfolio is "13 buildings … 3,200,000 SF" here, as on the Tower and the Pinnacle, but the Pointe's site says 3,100,000 SF.
 3. **"5 STORIEs" on 3333 Empire.** The specification reads `5 STORIEs`, where the other buildings read `4 Stories`, `5 Stories`, `3 Stories`. Carried as written.
 4. **The privacy policy names Reddoor for now.** `/privacy` gives the legal name **Reddoor Creative**, contact **info@reddoorla.com**, because the live site names no owner and no privacy contact (the operator's answer for the Tower, home base `decisions/2026-12-13-0059-p1-145-tower-privacy-values.md`). Worthe should give the entity and contact it wants named.
-5. **Does the Burbank Portfolio film need captions?** The home page's film has none, on the live site or here.
+5. **Do the films need captions?** Neither of the home page's two films (the band's, and the hero's that its play button opens) has captions, on the live site or here.
 6. **Alt text for review.** Every image that shows something has alt text written from what it shows (`scripts/seed/alt-text.json`, each marked `clientReview`); the two broken live images below have none, and the decorative ones (icons beside their labels, outline drawings, rules, arrows, and the hero's play glyph, whose link is named "Play video") are silent. Four were written unsure: the external-link icon beside the health club (`602836d6`), the favicon (`6dea78e5`), the stacking plan that 3333 and 3355 Empire both show (`ce587f4e`, the same file on both: is one of them the wrong plan?), and `4f21a4c9`. The Coffee Shop photo's file name says "Coffe"; the image itself reads "THE COFFEE SHOP".
 7. **Meta descriptions.** Live has none and an empty `og:description`. Drafts from each page's own words, for the client to accept or rewrite (none is set yet):
    - `/`: "Media Studios is a 19-acre, landscaped entertainment and media campus in Burbank, designed for today's sophisticated tenant."
@@ -37,7 +38,7 @@ Each of the six live pages is the live page's own markup and stylesheet, frozen,
 - **Two text colours are darker:** the map list's "Visit Website" links (live `#98abb9`, 2.37:1) and the building pages' blue body text (live `#4b9fb4`, 3.04:1), and the map's inactive legend chips (white on `#919fad`, 2.70:1).
 - **The map works.** Live calls Google's retired KML layer and shows the wrong place with no pins. The port draws the same eight layers with MapLibre, and its four legend chips switch the logo panels below it.
 - **A Privacy link** closes the footer's contact column.
-- **The hero's play button goes to the film.** On live it opens the film in a full-screen overlay; here it scrolls to the film's own band lower on the page and starts it there (with JavaScript off it scrolls there and the film's own controls play it). This is a design choice awaiting the operator.
+- **The hero's play button opens the hero's own film**, as live's does: a second film, not the one in the band lower on the page, in a full-screen white overlay with its controls, closed by the close button at the top right or by Escape. Two differences from live. The address bar does not change while it is open (live adds `?overlay-open=1&overlay-url=…`). With JavaScript off the button is a link to the film's file; Prismic's media host sends it as a download (24MB), so the visitor gets the right film as a file rather than in the page. Live's button does nothing without JavaScript. (Until 12-16 the port sent this button to the band's film, which is a different film.)
 - **Building tiles and "next building" bands are real links**, so they also work from the keyboard and without JavaScript; live's are clickable only through its script.
 - **The Buildings menu opens from the keyboard and without JavaScript**, and the nav's Vision, Amenities, Burbank and Contact links go to the home page's bands from a building page, as live's script does.
 
@@ -47,6 +48,8 @@ Each of the six live pages is the live page's own markup and stylesheet, frozen,
 - **Four images are served only as renditions.** Their originals (on the Pinnacle's Blux uuid) answer 403, so the port uploaded the largest rendition live serves.
 - **The live site's analytics tag is dead.** Its only tag is `UA-67566170-3`, a Universal Analytics property Google shut down in 2024. The port ships no analytics; a GA4 property is a launch decision (runbook step 7).
 - **`/robots.txt` answers 404 on live**, and the apex, `www` and `http://` all answer 200 with the same page (duplicates). The port ships a real `robots.txt` and a sitemap; the apex becomes primary at launch.
+
+- **Live's film overlay has an invisible "CLOSE" label.** Beside the black close icon at the top right, live draws the word CLOSE in white on the overlay's white ground, so no visitor can see it. The port keeps the black icon and leaves the label out.
 
 ## Turso
 

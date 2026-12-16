@@ -1,8 +1,14 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { afterNavigate } from "$app/navigation";
 
-  import { FILM_BAND, renderFrozen, FROZEN_ENHANCE_CSS } from "$lib/frozen-page/enhance";
+  import Modal from "$lib/components/Modal.svelte";
+  import {
+    FILM_BAND,
+    heroFilmUrl,
+    renderFrozen,
+    FROZEN_ENHANCE_CSS,
+  } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { styleTag, type SlotValue } from "$lib/frozen-page/substitute";
@@ -46,6 +52,34 @@
     ),
   );
   const html = $derived(renderFrozen(template, values));
+
+  // The home hero's own film, opened over the page from its play glyph, as
+  // live's script does (enhance.ts `linkPlayButton`): a full-screen white
+  // sheet, the film with its controls, a close button and Escape. It is
+  // Modal's native <dialog>: Escape closes it even with focus inside the
+  // film's own controls, which no page key listener hears (review round 1,
+  // lens A), and the page behind cannot scroll. Focus moves to the film and
+  // goes back to the glyph on close; the film stops.
+  const heroFilm = $derived(heroFilmUrl(values));
+  let filmOpen = $state(false);
+  let filmEl: HTMLVideoElement | undefined = $state();
+  let playLink: HTMLElement | null = null;
+  // Focus the film once the dialog is open: showModal() lands on its first
+  // focusable, the close button, and Svelte keeps no `autofocus` attribute
+  // for Modal to find.
+  $effect(() => {
+    if (!filmOpen || !filmEl) return;
+    const film = filmEl;
+    void tick().then(() => film.focus());
+  });
+  function closeFilm() {
+    filmEl?.pause();
+    filmOpen = false;
+    // After the dialog has closed: while it is open the page behind is inert
+    // and the glyph cannot take focus (review round 2, lens A). Safari does
+    // not focus a link on a click, so the native restore may have nothing.
+    void tick().then(() => playLink?.focus());
+  }
 
   // Arm the scroll-reveal once the navigation has settled. On a client-side
   // move between pages this component mounts before the router scrolls the new
@@ -125,17 +159,33 @@
       cleanups.push(() => document.removeEventListener("click", closeMenu));
     }
 
-    // The hero's play button links to the film's band (enhance.ts
-    // `linkPlayButton`); with JS, start the film once the page lands there.
-    const play = (e: Event) => {
-      if (!(e.target as HTMLElement).closest("a.rd-play")) return;
+    // The hero's play button: with the hero's film in its slot, open it in
+    // the overlay instead of following the link to its file. Without one the
+    // button links to the film's band (enhance.ts `linkPlayButton`); start
+    // that film once the page lands there.
+    const play = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement).closest<HTMLElement>("a.rd-play");
+      if (!link) return;
+      // A new tab or window, or a download, is the visitor's own choice.
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (link.hasAttribute("data-rd-film") && heroFilm) {
+        e.preventDefault();
+        playLink = link;
+        filmOpen = true;
+        return;
+      }
       document
         .querySelector<HTMLVideoElement>(`#${FILM_BAND} video`)
         ?.play()
         .catch(() => {});
     };
-    document.addEventListener("click", play);
-    cleanups.push(() => document.removeEventListener("click", play));
+    // Capture phase: SvelteKit's router listens on <html> as the click
+    // bubbles, and took the film's link for a navigation away; the default
+    // prevented after it left the router believing it was navigating, so it
+    // skipped the next page's `beforeNavigate` (review round 1, lens A).
+    // Caught first, the click arrives at the router already prevented.
+    document.addEventListener("click", play, true);
+    cleanups.push(() => document.removeEventListener("click", play, true));
 
     cleanups.push(() => revealObserver?.disconnect());
 
@@ -160,3 +210,21 @@
 
 <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze template; tokens substituted for CMS content -->
 {@html html}
+
+{#if heroFilm}
+  <Modal fullscreen bind:open={filmOpen} onclose={closeFilm} label="Video">
+    {#if filmOpen}
+      <!-- Live's film has no captions; docs/launch-handoff.md asks the client for them. -->
+      <!-- svelte-ignore a11y_media_has_caption -->
+      <video
+        bind:this={filmEl}
+        class="block h-full w-full"
+        src={heroFilm}
+        autoplay
+        playsinline
+        controls
+        tabindex="0"
+      ></video>
+    {/if}
+  </Modal>
+{/if}
