@@ -199,9 +199,44 @@ function withSize(
 }
 
 /**
+ * The width a phone gets, and the widest screen that counts as one: the
+ * frozen stylesheet's own phone breakpoint. A 390-wide phone at 2x needs 780.
+ * Live's loader serves phones `w:600`; this is never less than live.
+ */
+export const PHONE_IMAGE_WIDTH = 800;
+
+/**
+ * The url a phone takes instead, as Prismic's `w=800`, or nothing when the
+ * inline url is already no wider: an image on another host, a width the
+ * editor named, or an image (or its tag's `data-size`) no wider than 800.
+ * Takes the url after live's crop, so the phone frames it the same way.
+ */
+function phoneUrl(
+  url: string | undefined,
+  value: SlotValue | undefined,
+  size: number | undefined,
+): string | undefined {
+  if (!url || !/^https:\/\/images\.prismic\.io\//.test(url)) return undefined;
+  if (/[?&]w=/.test(url)) return undefined;
+  const widest = Math.min(value?.width || Infinity, size || Infinity);
+  if (widest === Infinity || widest <= PHONE_IMAGE_WIDTH) return undefined;
+  return `${url}${url.includes("?") ? "&" : "?"}w=${PHONE_IMAGE_WIDTH}`;
+}
+
+/**
  * Replace every slot token in `template` with its value from `values`. A missing
  * key resolves to empty (never leaves a raw token). CSS `url(...)` image tokens
  * are quoted so query-string commas (`?auto=format,compress`) stay valid.
+ *
+ * A background's url sits in an inline `style`, which cannot choose by
+ * viewport, so every Prismic background wider than a phone needs is marked
+ * `data-rd-img="<n>"` and gets a rule, in one `<style>` after the markup, that
+ * a screen up to 800px wide takes over the inline url (`!important` beats an
+ * inline declaration that is not). P5: before this a phone fetched every
+ * photo 1920 wide (330 to 620KB each) where live sends `w:600`. The rule is
+ * CSS text, not an attribute, so its url is `cssUrl`-encoded and never
+ * entity-escaped: `<`, `>`, quotes and parentheses are percent-encoded, so an
+ * editor's url cannot close the rule or the element.
  */
 export function substitute(template: string, values: Map<string, SlotValue>): string {
   const crops = cropsOf(template);
@@ -210,10 +245,25 @@ export function substitute(template: string, values: Map<string, SlotValue>): st
     const value = values.get(key);
     return cssUrl(withSize(withCrop(value, crops.get(key)), value, sizes.get(key)));
   };
-  return annotateAlts(template, values)
-    .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
-    .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(imageUrl(key))}')`)
-    .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)));
+  const phoneRules: string[] = [];
+  const marked = template.replace(BG_TAG_RE, (tag, _n, _a, key: string) => {
+    const value = values.get(key);
+    const phone = phoneUrl(withCrop(value, crops.get(key)), value, sizes.get(key));
+    if (!phone) return tag;
+    const n = phoneRules.length;
+    phoneRules.push(`[data-rd-img="${n}"]{background-image:url('${cssUrl(phone)}')!important}`);
+    return `${tag.slice(0, -1)} data-rd-img="${n}">`;
+  });
+  const phoneStyle = phoneRules.length
+    ? `<style>@media (max-width:${PHONE_IMAGE_WIDTH}px){${phoneRules.join("")}}</style>`
+    : "";
+  return (
+    annotateAlts(marked, values)
+      .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
+      .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(imageUrl(key))}')`)
+      .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url))) +
+    phoneStyle
+  );
 }
 
 /**

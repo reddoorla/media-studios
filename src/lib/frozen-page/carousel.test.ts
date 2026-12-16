@@ -344,6 +344,23 @@ describe("preloading the offscreen photographs", () => {
     expect(requested).toHaveLength(3);
   });
 
+  it("warms the photograph the stylesheet gives this screen, not the inline one", async () => {
+    // A phone's rule (substitute's `data-rd-img`) replaces each slide's inline
+    // 1920-wide photo with an 800-wide one; warming the inline url would fetch
+    // a photo the phone never shows, and gate the fade on it.
+    const phone = (i: number) => `https://images.prismic.io/phone-${i}.jpg`;
+    const rules = els()
+      .map((slide, i) => {
+        slide.querySelector<HTMLElement>("div")!.dataset.rdImg = String(i);
+        return `[data-rd-img="${i}"]{background-image:url("${phone(i)}")!important}`;
+      })
+      .join("");
+    document.body.insertAdjacentHTML("beforeend", `<style>${rules}</style>`);
+    hydrate();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(requested).toEqual([phone(0), phone(1), phone(2)]);
+  });
+
   it("does not fire if the cleanup runs first", async () => {
     const halt = hydrate();
     halt();

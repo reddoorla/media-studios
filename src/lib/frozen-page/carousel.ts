@@ -339,7 +339,10 @@ function warmSlide(slide: HTMLElement): Warm | null {
   const el = [...slide.querySelectorAll<HTMLElement>("*")].find((e) =>
     /url\(/.test(e.style.backgroundImage),
   );
-  const url = el ? /url\("?([^"')]+)"?\)/.exec(el.style.backgroundImage)?.[1] : undefined;
+  // The computed photograph, not the inline one: a phone takes a narrower url
+  // from substitute's `data-rd-img` rule, and that is the one it will paint.
+  const shown = el && (getComputedStyle(el).backgroundImage || el.style.backgroundImage);
+  const url = shown ? /url\("?([^"')]+)"?\)/.exec(shown)?.[1] : undefined;
   if (!url) return null;
 
   let resolve!: () => void;
