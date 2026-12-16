@@ -75,7 +75,10 @@
   function closeFilm() {
     filmEl?.pause();
     filmOpen = false;
-    playLink?.focus();
+    // After the dialog has closed: while it is open the page behind is inert
+    // and the glyph cannot take focus (review round 2, lens A). Safari does
+    // not focus a link on a click, so the native restore may have nothing.
+    void tick().then(() => playLink?.focus());
   }
 
   // Arm the scroll-reveal once the navigation has settled. On a client-side

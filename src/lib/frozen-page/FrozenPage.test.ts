@@ -102,6 +102,9 @@ describe("FrozenPage — the hero's film", () => {
       await fireEvent.click(glyph(), { [mod]: true });
       expect(overlay(), mod).toBeNull();
     }
+    // A middle click (a new tab), not the primary button.
+    await fireEvent.click(glyph(), { button: 1 });
+    expect(overlay(), "button 1").toBeNull();
   });
 
   it("locks the page behind it while open", async () => {
@@ -115,7 +118,7 @@ describe("FrozenPage — the hero's film", () => {
     expect(container.querySelector("a.rd-play")?.getAttribute("href")).toBe(HERO);
   });
 
-  it("moves focus to the film, and back to the glyph when Escape closes it", async () => {
+  it("moves focus to the film, and back to the glyph when the dialog closes (Escape: the smoke test)", async () => {
     render(FrozenPage, { props: { template, styleCss: "", slots } });
     glyph().focus();
     await fireEvent.click(glyph());
