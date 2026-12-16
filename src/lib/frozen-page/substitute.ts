@@ -162,7 +162,8 @@ function withCrop(value: SlotValue | undefined, crop: Crop | undefined): string 
 
 /**
  * The widest live's builder serves a photo, at any viewport: its loader asks
- * its CDN for a width bucket by viewport (`w:600` on a phone), never above
+ * its CDN for a width bucket by viewport (`w:800` for the photos on a 390
+ * phone at 3x, measured 12-15), never above
  * this.
  */
 export const MAX_IMAGE_WIDTH = 1920;
@@ -201,7 +202,8 @@ function withSize(
 /**
  * The width a phone gets, and the widest screen that counts as one: the
  * frozen stylesheet's own phone breakpoint. A 390-wide phone at 2x needs 780.
- * Live's loader serves phones `w:600`; this is never less than live.
+ * Live's loader serves a 390 phone at 3x `w:800` for its heroes and tiles
+ * (measured 12-15), so a phone gets what live sends.
  */
 export const PHONE_IMAGE_WIDTH = 800;
 
@@ -233,7 +235,7 @@ function phoneUrl(
  * `data-rd-img="<n>"` and gets a rule, in one `<style>` after the markup, that
  * a screen up to 800px wide takes over the inline url (`!important` beats an
  * inline declaration that is not). P5: before this a phone fetched every
- * photo 1920 wide (330 to 620KB each) where live sends `w:600`. The rule is
+ * photo 1920 wide (330 to 620KB each) where live sends `w:800`. The rule is
  * CSS text, not an attribute, so its url is `cssUrl`-encoded and never
  * entity-escaped: `<`, `>`, quotes and parentheses are percent-encoded, so an
  * editor's url cannot close the rule or the element.

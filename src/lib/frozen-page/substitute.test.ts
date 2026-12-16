@@ -265,7 +265,7 @@ describe("substitute — live's image widths", () => {
 });
 
 describe("substitute — a phone's image width", () => {
-  // Live's loader asks its CDN for `w:600` on a phone; an inline style cannot
+  // Live's loader asks its CDN for `w:800` on a phone; an inline style cannot
   // pick by viewport, so each Prismic background also gets a rule that a phone
   // (the stylesheet's own 800px breakpoint) takes instead (P5: 3100 Thornton's
   // page sent 1920-wide photos to a phone, Lighthouse mobile 84 against 96).
