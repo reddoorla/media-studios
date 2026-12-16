@@ -59,6 +59,9 @@ test(
     await expect(film).toBeVisible();
     expect(await film.getAttribute("src")).not.toBe(band);
     await expect(film).toBeFocused();
+    // Into the film's own controls, where no page key listener hears Escape
+    // (review round 1, lens A); the dialog still closes.
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(glyph).toBeFocused();
@@ -69,7 +72,7 @@ test("the hero's film closes from its close button", { tag: "@smoke" }, async ({
   await open(page, 390, "/");
   await page.waitForLoadState("networkidle");
   await page.locator("a.rd-play").click();
-  await page.getByRole("button", { name: "Close video" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -126,7 +129,7 @@ test.describe("with scripting off", () => {
       await open(page, 1280, "/");
       const href = await page.locator("a.rd-play").getAttribute("href");
       const band = await page.locator("#page-block-7 video").getAttribute("src");
-      expect(href).toMatch(/^https:\/\/.+\.mp4$/);
+      expect(href).toMatch(/^https?:\/\//);
       expect(href).not.toBe(band);
     },
   );

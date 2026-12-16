@@ -50,14 +50,28 @@ describe("FrozenPage — the hero's film", () => {
     { key: "h.i24", kind: "image" as const, url: BAND },
     { key: "rd.hero-film", kind: "image" as const, url: HERO },
   ];
-  const overlay = () => document.querySelector<HTMLElement>('[role="dialog"]');
+  const overlay = () => document.querySelector<HTMLDialogElement>("dialog[open]");
   const glyph = () => document.querySelector<HTMLAnchorElement>("a.rd-play")!;
 
   beforeEach(() => {
+    // jsdom has no <dialog> behaviour: open and close flip the attribute
+    // (as Modal.test.ts does), and close fires the event a real one fires.
+    if (!HTMLDialogElement.prototype.showModal) {
+      HTMLDialogElement.prototype.showModal = function () {
+        this.setAttribute("open", "");
+      };
+      HTMLDialogElement.prototype.close = function () {
+        this.removeAttribute("open");
+        this.dispatchEvent(new Event("close"));
+      };
+    }
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.style.overflow = "";
+  });
 
   it("opens the hero's own film, not the band's, in an overlay", async () => {
     render(FrozenPage, { props: { template, styleCss: "", slots } });
@@ -67,7 +81,33 @@ describe("FrozenPage — the hero's film", () => {
     expect(video?.hasAttribute("controls")).toBe(true);
     expect(video?.hasAttribute("playsinline")).toBe(true);
     expect(video?.hasAttribute("autoplay")).toBe(true);
-    expect(overlay()?.getAttribute("aria-modal")).toBe("true");
+    expect(overlay()?.getAttribute("aria-label")).toBe("Video");
+  });
+
+  it("takes the click before SvelteKit's router sees it", async () => {
+    // The router listens on <html> as a click bubbles; a film link it saw
+    // unprevented counted as a navigation away (review round 1, lens A).
+    render(FrozenPage, { props: { template, styleCss: "", slots } });
+    let seenPrevented: boolean | undefined;
+    const router = (e: Event) => (seenPrevented = e.defaultPrevented);
+    document.documentElement.addEventListener("click", router);
+    await fireEvent.click(glyph());
+    document.documentElement.removeEventListener("click", router);
+    expect(seenPrevented).toBe(true);
+  });
+
+  it("leaves a modified click to the browser (a new tab, a download)", async () => {
+    render(FrozenPage, { props: { template, styleCss: "", slots } });
+    for (const mod of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
+      await fireEvent.click(glyph(), { [mod]: true });
+      expect(overlay(), mod).toBeNull();
+    }
+  });
+
+  it("locks the page behind it while open", async () => {
+    render(FrozenPage, { props: { template, styleCss: "", slots } });
+    await fireEvent.click(glyph());
+    expect(document.body.style.overflow).toBe("hidden");
   });
 
   it("is a link to the hero's film without a script", () => {
@@ -80,8 +120,10 @@ describe("FrozenPage — the hero's film", () => {
     glyph().focus();
     await fireEvent.click(glyph());
     await waitFor(() => expect(document.activeElement?.tagName).toBe("VIDEO"));
-    await fireEvent.keyDown(document, { key: "Escape" });
+    // Escape on a modal <dialog> closes it natively, wherever focus is.
+    overlay()!.close();
     await waitFor(() => expect(overlay()).toBeNull());
+    expect(document.querySelector("dialog video")).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(glyph()));
   });
 
@@ -89,9 +131,10 @@ describe("FrozenPage — the hero's film", () => {
     render(FrozenPage, { props: { template, styleCss: "", slots } });
     await fireEvent.click(glyph());
     const pause = HTMLMediaElement.prototype.pause as unknown as ReturnType<typeof vi.fn>;
-    await fireEvent.click(screen.getByRole("button", { name: "Close video" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(pause).toHaveBeenCalled();
     await waitFor(() => expect(overlay()).toBeNull());
+    expect(document.body.style.overflow).toBe("");
     await waitFor(() => expect(document.activeElement).toBe(glyph()));
   });
 
@@ -100,5 +143,6 @@ describe("FrozenPage — the hero's film", () => {
     expect(glyph().getAttribute("href")).toBe("#page-block-7");
     await fireEvent.click(glyph());
     expect(overlay()).toBeNull();
+    expect(document.querySelector("dialog")).toBeNull();
   });
 });

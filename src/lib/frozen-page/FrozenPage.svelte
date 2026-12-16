@@ -1,9 +1,8 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import X from "@lucide/svelte/icons/x";
+  import { onMount, tick } from "svelte";
   import { afterNavigate } from "$app/navigation";
 
-  import { trapFocus } from "$lib/actions/trapFocus";
+  import Modal from "$lib/components/Modal.svelte";
   import {
     FILM_BAND,
     heroFilmUrl,
@@ -56,15 +55,27 @@
 
   // The home hero's own film, opened over the page from its play glyph, as
   // live's script does (enhance.ts `linkPlayButton`): a full-screen white
-  // overlay, the film with its controls, a close button and Escape. Focus
-  // moves to the film and goes back to the glyph on close.
+  // sheet, the film with its controls, a close button and Escape. It is
+  // Modal's native <dialog>: Escape closes it even with focus inside the
+  // film's own controls, which no page key listener hears (review round 1,
+  // lens A), and the page behind cannot scroll. Focus moves to the film and
+  // goes back to the glyph on close; the film stops.
   const heroFilm = $derived(heroFilmUrl(values));
   let filmOpen = $state(false);
   let filmEl: HTMLVideoElement | undefined = $state();
   let playLink: HTMLElement | null = null;
+  // Focus the film once the dialog is open: showModal() lands on its first
+  // focusable, the close button, and Svelte keeps no `autofocus` attribute
+  // for Modal to find.
+  $effect(() => {
+    if (!filmOpen || !filmEl) return;
+    const film = filmEl;
+    void tick().then(() => film.focus());
+  });
   function closeFilm() {
     filmEl?.pause();
     filmOpen = false;
+    playLink?.focus();
   }
 
   // Arm the scroll-reveal once the navigation has settled. On a client-side
@@ -149,9 +160,11 @@
     // the overlay instead of following the link to its file. Without one the
     // button links to the film's band (enhance.ts `linkPlayButton`); start
     // that film once the page lands there.
-    const play = (e: Event) => {
+    const play = (e: MouseEvent) => {
       const link = (e.target as HTMLElement).closest<HTMLElement>("a.rd-play");
       if (!link) return;
+      // A new tab or window, or a download, is the visitor's own choice.
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (link.hasAttribute("data-rd-film") && heroFilm) {
         e.preventDefault();
         playLink = link;
@@ -163,8 +176,13 @@
         ?.play()
         .catch(() => {});
     };
-    document.addEventListener("click", play);
-    cleanups.push(() => document.removeEventListener("click", play));
+    // Capture phase: SvelteKit's router listens on <html> as the click
+    // bubbles, and took the film's link for a navigation away; the default
+    // prevented after it left the router believing it was navigating, so it
+    // skipped the next page's `beforeNavigate` (review round 1, lens A).
+    // Caught first, the click arrives at the router already prevented.
+    document.addEventListener("click", play, true);
+    cleanups.push(() => document.removeEventListener("click", play, true));
 
     cleanups.push(() => revealObserver?.disconnect());
 
@@ -190,37 +208,20 @@
 <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze template; tokens substituted for CMS content -->
 {@html html}
 
-{#if filmOpen && heroFilm}
-  <!-- Above the nav (z-index 10 and 11), as live's overlay (20) is. -->
-  <div
-    class="fixed inset-0 z-50 bg-white"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Video"
-    use:trapFocus={{ onEscape: closeFilm, restoreFocus: () => playLink }}
-  >
-    <!-- Live's film has no captions; docs/launch-handoff.md asks the client for them. -->
-    <!-- svelte-ignore a11y_media_has_caption -->
-    <video
-      bind:this={filmEl}
-      class="block h-full w-full"
-      src={heroFilm}
-      autoplay
-      playsinline
-      controls
-      tabindex="0"
-      data-autofocus
-    ></video>
-    <!-- Live's close icon, black at the top right; live's white "CLOSE" label
-         beside it is invisible on the white ground, so it is not carried. A
-         44px target around the 24px glyph (WCAG 2.5.8). -->
-    <button
-      type="button"
-      class="absolute top-0 right-2 flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004f73]"
-      aria-label="Close video"
-      onclick={closeFilm}
-    >
-      <X size={24} aria-hidden="true" />
-    </button>
-  </div>
+{#if heroFilm}
+  <Modal fullscreen bind:open={filmOpen} onclose={closeFilm} label="Video">
+    {#if filmOpen}
+      <!-- Live's film has no captions; docs/launch-handoff.md asks the client for them. -->
+      <!-- svelte-ignore a11y_media_has_caption -->
+      <video
+        bind:this={filmEl}
+        class="block h-full w-full"
+        src={heroFilm}
+        autoplay
+        playsinline
+        controls
+        tabindex="0"
+      ></video>
+    {/if}
+  </Modal>
 {/if}
