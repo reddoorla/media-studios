@@ -40,7 +40,7 @@ export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set(decorativeMedia);
 
 const mediaOf = (tag: string): string | undefined => /\bdata-media="([^"]+)"/.exec(tag)?.[1];
 
-const escapeAttr = (s: string): string =>
+export const escapeAttr = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // An opening tag whose style carries an image token: every image on the frozen
@@ -88,7 +88,7 @@ function holdsLink(html: string, from: number, name: string): boolean {
 
 /** Only an http(s) or root-relative URL reaches the markup. A slot's
  *  `media_url` is free text an editor types, so anything else renders empty. */
-function safeUrl(url: string | undefined): string {
+export function safeUrl(url: string | undefined): string {
   const u = (url ?? "").trim();
   return /^(https?:\/\/|\/)/i.test(u) ? u : "";
 }

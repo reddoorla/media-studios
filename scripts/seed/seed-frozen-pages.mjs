@@ -3,7 +3,7 @@
 // document per live path (uid `home` for `/`, the path for each building), whose
 // slots fill src/lib/frozen-page/frozen/<uid>.html.
 //
-//   node scripts/seed/seed-frozen-pages.mjs [--film-dir <dir>] [--dry-run] [--out <file>]
+//   node scripts/seed/seed-frozen-pages.mjs [--film-dir <dir>] [--dry-run] [--assets-only] [--out <file>]
 //
 // Needs PRISMIC_TOKEN_MEDIA_STUDIOS (or PRISMIC_WRITE_TOKEN). Re-runnable: an
 // asset is uploaded only when no asset in the library carries its
@@ -20,6 +20,15 @@
 //   403/500 (docs/launch-handoff.md) stay empty, as a visitor sees them today.
 // - The film slot (`<video src>`) is the 67.5 MB original re-encoded first:
 //     reddoor-maint video <original.mp4> --profile player --name media-studios-film --out <dir>
+// - The home hero's film (`48330707-…mp4`, 61.9 MB) is not in live's markup:
+//   live's script opens it in an overlay when the hero's play glyph is clicked.
+//   It gets a slot of its own on `home`, `rd.hero-film`, after the template's
+//   (enhance.ts `HERO_FILM_SLOT` reads it), re-encoded the same way:
+//     reddoor-maint video <original.mp4> --profile player --name media-studios-hero-film --out <dir>
+//   Both films' outputs go in the one `--film-dir`.
+//
+// `--assets-only` uploads what is missing and stops before the documents, for
+// a change that reaches Prismic as a release instead of the Migration release.
 //
 // It writes through the Migration API: drafts in the repository's Migration
 // release, published from the Prismic dashboard. `--out` also writes the
@@ -58,6 +67,15 @@ export const FILM = "media-studios-film-720.mp4";
 export const FILM_POSTER = "media-studios-film-poster.jpg";
 /** The live film's file: a `<video src>` slot, so it takes a media URL. */
 export const FILM_SOURCE = "cb588e7c-da36-483d-b630-1143bed8ea3d.mp4";
+
+/** The home hero's own film, which live opens in an overlay from its play glyph. */
+export const HERO_FILM = "media-studios-hero-film-720.mp4";
+export const HERO_FILM_POSTER = "media-studios-hero-film-poster.jpg";
+/** Its slot on `home`: no template token names it (live's markup holds no
+ *  video there), so it follows the template's slots. enhance.ts reads it. */
+export const HERO_FILM_SLOT = "rd.hero-film";
+/** The re-encoded files, found in the library by file name on a later run. */
+export const FILM_FILES = [FILM, FILM_POSTER, HERO_FILM, HERO_FILM_POSTER];
 
 const ORIGINALS = "dv4tl7yyk1zlp.cloudfront.net";
 const MEDIA_FILE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.\w+/;
@@ -226,9 +244,9 @@ export function buildSlots({ template, freeze, assets, film, altText }) {
 /**
  * The page's document data.
  * @param {string} uid
- * @param {{ template: string, freeze: { metaImageUrl?: string, slots: FreezeSlot[] }, assets: Map<string, Asset>, film: Asset | undefined, altText: AltText }} input
+ * @param {{ template: string, freeze: { metaImageUrl?: string, slots: FreezeSlot[] }, assets: Map<string, Asset>, film: Asset | undefined, heroFilm?: Asset | undefined, altText: AltText }} input
  */
-export function pageData(uid, { template, freeze, assets, film, altText }) {
+export function pageData(uid, { template, freeze, assets, film, heroFilm, altText }) {
   const title = /** @type {Record<string, string>} */ (TITLES)[uid];
   if (!title) throw new Error(`no title for ${uid}`);
   return {
@@ -237,8 +255,47 @@ export function pageData(uid, { template, freeze, assets, film, altText }) {
     meta_description: null,
     // Live's og:image for the page.
     meta_image: imageField(mediaFile(freeze.metaImageUrl), assets, altText),
-    slots: buildSlots({ template, freeze: freeze.slots, assets, film, altText }),
+    slots: [
+      ...buildSlots({ template, freeze: freeze.slots, assets, film, altText }),
+      ...(uid === "home" ? [heroFilmSlot(heroFilm)] : []),
+    ],
   };
+}
+
+/**
+ * The home hero's film slot: a media url, as the band film's `<video src>`
+ * slot holds one, so an editor replaces it the same way.
+ * @param {Asset | undefined} heroFilm
+ */
+export function heroFilmSlot(heroFilm) {
+  return {
+    key: HERO_FILM_SLOT,
+    kind: "image",
+    text: [],
+    image: {},
+    media_url: heroFilm?.url ?? null,
+  };
+}
+
+/**
+ * The re-encoded films and posters: each one the library already holds, by
+ * file name, and an upload for each it does not, from `filmDir`. Without
+ * `filmDir` a missing one stops the run.
+ * @param {Asset[]} existing
+ * @param {string | undefined} filmDir
+ */
+export function filmPlan(existing, filmDir) {
+  /** @type {Map<string, Asset>} */
+  const found = new Map();
+  /** @type {Array<{ file: string, title: string, source: { path: string } }>} */
+  const uploads = [];
+  for (const file of FILM_FILES) {
+    const asset = existing.find((a) => a.filename === file);
+    if (asset) found.set(file, asset);
+    else if (filmDir) uploads.push({ file, title: file, source: { path: join(filmDir, file) } });
+    else throw new Error(`${file} is not uploaded: pass --film-dir (see the header)`);
+  }
+  return { found, uploads };
 }
 
 /** @param {string} token */
@@ -273,6 +330,7 @@ async function bytesOf(source) {
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
+  const assetsOnly = args.includes("--assets-only");
   const flag = (/** @type {string} */ name) => {
     const i = args.indexOf(name);
     const v = i >= 0 ? args[i + 1] : undefined;
@@ -335,12 +393,9 @@ async function main() {
 
   /** @type {Map<string, Asset>} */
   const assets = new Map();
-  for (const file of [FILM, FILM_POSTER]) {
-    const found = existing.find((a) => a.filename === file);
-    if (found) assets.set(file, found);
-    else if (filmDir) uploads.push({ file, title: file, source: { path: join(filmDir, file) } });
-    else throw new Error(`${file} is not uploaded: pass --film-dir (see the header)`);
-  }
+  const films = filmPlan(existing, filmDir);
+  for (const [file, asset] of films.found) assets.set(file, asset);
+  uploads.push(...films.uploads);
   let uploaded = 0;
   for (const u of uploads) {
     const bytes = await bytesOf(u.source);
@@ -352,8 +407,7 @@ async function main() {
       assets.set(u.file, found);
       continue;
     }
-    const alt =
-      u.file === FILM || u.file === FILM_POSTER ? undefined : altText[u.file]?.alt || undefined;
+    const alt = FILM_FILES.includes(u.file) ? undefined : altText[u.file]?.alt || undefined;
     if (dryRun) {
       assets.set(u.file, {
         id: `dry-${u.file}`,
@@ -379,11 +433,14 @@ async function main() {
     `assets: ${uploads.length} in all, ${uploaded} uploaded, ${uploads.length - uploaded} already there; ${unserved.length} live never serves: ${unserved.join(", ")}`,
   );
 
+  if (assetsOnly) return console.log("--assets-only: no document written");
+
   const film = assets.get(FILM);
+  const heroFilm = assets.get(HERO_FILM);
   /** @type {Record<string, any>} */
   const data = {};
   for (const uid of PAGES) {
-    data[uid] = pageData(uid, { ...pages[uid], assets, film, altText });
+    data[uid] = pageData(uid, { ...pages[uid], assets, film, heroFilm, altText });
     const slots = data[uid].slots;
     console.log(
       `frozen_page/${uid}: ${slots.length} slots (${slots.filter((/** @type {any} */ s) => s.image?.id).length} images bound, ${slots.filter((/** @type {any} */ s) => s.kind === "text").length} text)`,

@@ -1,8 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import X from "@lucide/svelte/icons/x";
   import { afterNavigate } from "$app/navigation";
 
-  import { FILM_BAND, renderFrozen, FROZEN_ENHANCE_CSS } from "$lib/frozen-page/enhance";
+  import { trapFocus } from "$lib/actions/trapFocus";
+  import {
+    FILM_BAND,
+    heroFilmUrl,
+    renderFrozen,
+    FROZEN_ENHANCE_CSS,
+  } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { styleTag, type SlotValue } from "$lib/frozen-page/substitute";
@@ -46,6 +53,19 @@
     ),
   );
   const html = $derived(renderFrozen(template, values));
+
+  // The home hero's own film, opened over the page from its play glyph, as
+  // live's script does (enhance.ts `linkPlayButton`): a full-screen white
+  // overlay, the film with its controls, a close button and Escape. Focus
+  // moves to the film and goes back to the glyph on close.
+  const heroFilm = $derived(heroFilmUrl(values));
+  let filmOpen = $state(false);
+  let filmEl: HTMLVideoElement | undefined = $state();
+  let playLink: HTMLElement | null = null;
+  function closeFilm() {
+    filmEl?.pause();
+    filmOpen = false;
+  }
 
   // Arm the scroll-reveal once the navigation has settled. On a client-side
   // move between pages this component mounts before the router scrolls the new
@@ -125,10 +145,19 @@
       cleanups.push(() => document.removeEventListener("click", closeMenu));
     }
 
-    // The hero's play button links to the film's band (enhance.ts
-    // `linkPlayButton`); with JS, start the film once the page lands there.
+    // The hero's play button: with the hero's film in its slot, open it in
+    // the overlay instead of following the link to its file. Without one the
+    // button links to the film's band (enhance.ts `linkPlayButton`); start
+    // that film once the page lands there.
     const play = (e: Event) => {
-      if (!(e.target as HTMLElement).closest("a.rd-play")) return;
+      const link = (e.target as HTMLElement).closest<HTMLElement>("a.rd-play");
+      if (!link) return;
+      if (link.hasAttribute("data-rd-film") && heroFilm) {
+        e.preventDefault();
+        playLink = link;
+        filmOpen = true;
+        return;
+      }
       document
         .querySelector<HTMLVideoElement>(`#${FILM_BAND} video`)
         ?.play()
@@ -160,3 +189,38 @@
 
 <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze template; tokens substituted for CMS content -->
 {@html html}
+
+{#if filmOpen && heroFilm}
+  <!-- Above the nav (z-index 10 and 11), as live's overlay (20) is. -->
+  <div
+    class="fixed inset-0 z-50 bg-white"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Video"
+    use:trapFocus={{ onEscape: closeFilm, restoreFocus: () => playLink }}
+  >
+    <!-- Live's film has no captions; docs/launch-handoff.md asks the client for them. -->
+    <!-- svelte-ignore a11y_media_has_caption -->
+    <video
+      bind:this={filmEl}
+      class="block h-full w-full"
+      src={heroFilm}
+      autoplay
+      playsinline
+      controls
+      tabindex="0"
+      data-autofocus
+    ></video>
+    <!-- Live's close icon, black at the top right; live's white "CLOSE" label
+         beside it is invisible on the white ground, so it is not carried. A
+         44px target around the 24px glyph (WCAG 2.5.8). -->
+    <button
+      type="button"
+      class="absolute top-0 right-2 flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#004f73]"
+      aria-label="Close video"
+      onclick={closeFilm}
+    >
+      <X size={24} aria-hidden="true" />
+    </button>
+  </div>
+{/if}

@@ -42,13 +42,35 @@ test(
   },
 );
 
-test("the hero's play button starts the film", { tag: "@smoke" }, async ({ page }) => {
-  await open(page, 1280, "/");
+// The hero's play button opens the hero's own film, which is not the band's
+// (enhance.ts `linkPlayButton`, FrozenPage.svelte): from the keyboard, focus
+// goes to the film and comes back to the button.
+test(
+  "the hero's play button opens the hero's own film, which Escape closes",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, 1280, "/");
+    await page.waitForLoadState("networkidle");
+    const band = await page.locator("#page-block-7 video").getAttribute("src");
+    const glyph = page.locator("a.rd-play");
+    await glyph.focus();
+    await page.keyboard.press("Enter");
+    const film = page.getByRole("dialog", { name: "Video" }).locator("video");
+    await expect(film).toBeVisible();
+    expect(await film.getAttribute("src")).not.toBe(band);
+    await expect(film).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(glyph).toBeFocused();
+  },
+);
+
+test("the hero's film closes from its close button", { tag: "@smoke" }, async ({ page }) => {
+  await open(page, 390, "/");
   await page.waitForLoadState("networkidle");
   await page.locator("a.rd-play").click();
-  await expect
-    .poll(() => page.locator("#page-block-7 video").evaluate((v: HTMLVideoElement) => v.paused))
-    .toBe(false);
+  await page.getByRole("button", { name: "Close video" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test.describe("with scripting off", () => {
@@ -98,13 +120,14 @@ test.describe("with scripting off", () => {
   );
 
   test(
-    "the hero's play button takes a visitor to the film",
+    "the hero's play button links to the hero's own film, not the band's",
     { tag: "@smoke" },
     async ({ page }) => {
       await open(page, 1280, "/");
-      await page.locator("a.rd-play").click();
-      await expect(page).toHaveURL(/#page-block-7$/);
-      await expect(page.locator("#page-block-7 video")).toBeInViewport();
+      const href = await page.locator("a.rd-play").getAttribute("href");
+      const band = await page.locator("#page-block-7 video").getAttribute("src");
+      expect(href).toMatch(/^https:\/\/.+\.mp4$/);
+      expect(href).not.toBe(band);
     },
   );
 
