@@ -332,6 +332,28 @@ export function linkPlayButton(html: string, filmUrl = ""): string {
   );
 }
 
+/**
+ * A band film's still is its frame at 0:01. Live's films open on a black
+ * frame 0, and a video with no poster and the browser's default preload
+ * paints that frame, so the band read as a black box (Nicole, MarkUp 12-17: "can frame 0:01 be
+ * the still on this so its not just black?"). The media fragment `#t=1` makes
+ * the browser paint 0:01 instead. The first play rewinds to 0 (`startBandFilmAtZero`
+ * in `band-film.ts`), so the black fade-in still plays; a seek made before
+ * that play is kept. It follows whichever film the editor puts in the slot,
+ * so there is no poster file to keep in step. A film that already names a
+ * fragment, autoplays (a loop, never seen still) or has no http(s) source
+ * is left alone. Runs after substitution, since the url is a slot value.
+ */
+export function filmStill(html: string): string {
+  return html.replace(/<video\b[^>]*>/g, (tag) => {
+    if (/\sautoplay\b/.test(tag)) return tag;
+    return tag.replace(
+      /(\ssrc=")(https?:\/\/[^"#]+)"/,
+      (_m, pre: string, url: string) => `${pre}${url}#t=1"`,
+    );
+  });
+}
+
 /** All markup repairs, applied to the template before substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   dropGoogleFonts,
@@ -361,7 +383,7 @@ export function enhanceFrozenHtml(html: string): string {
  */
 export function renderFrozen(template: string, values: Map<string, SlotValue>): string {
   const repaired = linkPlayButton(enhanceFrozenHtml(template), heroFilmUrl(values));
-  return namePortfolioLink(substitute(repaired, values));
+  return filmStill(namePortfolioLink(substitute(repaired, values)));
 }
 
 /**

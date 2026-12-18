@@ -19,6 +19,7 @@ import {
   dropGoogleFonts,
   emptyMapMount,
   PORTFOLIO_LINK_NAME,
+  filmStill,
 } from "./enhance";
 import { frozenArtifacts } from "./artifacts";
 import { readFileSync } from "node:fs";
@@ -364,5 +365,35 @@ describe("the band grounds behind white text", () => {
     // blue stays the largest channel, red the smallest
     expect(out[2]).toBeGreaterThan(out[1]!);
     expect(out[1]).toBeGreaterThan(out[0]!);
+  });
+});
+
+describe("filmStill (MarkUp 12-17: the band film's still is 0:01, not black)", () => {
+  it("points a band film at 0:01", () => {
+    const out = filmStill(
+      '<video src="https://x.cdn.prismic.io/a/film.mp4" playsinline="playsinline" controls="controls">',
+    );
+    expect(out).toContain('src="https://x.cdn.prismic.io/a/film.mp4#t=1"');
+  });
+  it("leaves a looping autoplay film, a named fragment and an empty source alone", () => {
+    for (const tag of [
+      '<video src="https://x/loop.mp4" autoplay muted>',
+      '<video src="https://x/film.mp4#t=5" controls>',
+      '<video src="" controls>',
+    ])
+      expect(filmStill(tag)).toBe(tag);
+  });
+  it("is what production renders: the home band's film starts at 0:01", () => {
+    const template = frozenArtifacts.home.template;
+    const values = new Map([
+      [
+        /⟦i:([^⟧]+)⟧"\s+playsinline/.exec(template)![1],
+        { url: "https://x.cdn.prismic.io/a/film.mp4" },
+      ],
+    ]);
+    const doc = new DOMParser().parseFromString(renderFrozen(template, values), "text/html");
+    expect(doc.querySelector(`#${FILM_BAND} video`)?.getAttribute("src")).toBe(
+      "https://x.cdn.prismic.io/a/film.mp4#t=1",
+    );
   });
 });
