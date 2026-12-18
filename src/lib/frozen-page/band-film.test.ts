@@ -15,6 +15,14 @@ describe("startBandFilmAtZero (MarkUp 12-17 review: the still is 0:01, play star
     expect(video.currentTime).toBe(0);
     cleanup();
   });
+  it("a seek made before the first play is kept", () => {
+    const video = bandWithFilm();
+    const cleanup = startBandFilmAtZero(document);
+    video.currentTime = 40;
+    video.dispatchEvent(new Event("play"));
+    expect(video.currentTime).toBe(40);
+    cleanup();
+  });
   it("only once: a later play after a user seek is left alone", () => {
     const video = bandWithFilm();
     const cleanup = startBandFilmAtZero(document);

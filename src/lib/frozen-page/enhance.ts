@@ -337,8 +337,9 @@ export function linkPlayButton(html: string, filmUrl = ""): string {
  * frame 0, and a video with no poster and the browser's default preload
  * paints that frame, so the band read as a black box (Nicole, MarkUp 12-17: "can frame 0:01 be
  * the still on this so its not just black?"). The media fragment `#t=1` makes
- * the browser paint 0:01 instead, and play from there: the first second is
- * the black fade-in. It follows whichever film the editor puts in the slot,
+ * the browser paint 0:01 instead. The first play rewinds to 0 (`startBandFilmAtZero`
+ * in `band-film.ts`), so the black fade-in still plays; a seek made before
+ * that play is kept. It follows whichever film the editor puts in the slot,
  * so there is no poster file to keep in step. A film that already names a
  * fragment, autoplays (a loop, never seen still) or has no http(s) source
  * is left alone. Runs after substitution, since the url is a slot value.
