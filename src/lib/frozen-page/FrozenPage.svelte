@@ -10,6 +10,7 @@
     FROZEN_ENHANCE_CSS,
   } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
+  import { startBandFilmAtZero } from "$lib/frozen-page/band-film";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { styleTag, type SlotValue } from "$lib/frozen-page/substitute";
 
@@ -188,6 +189,9 @@
     cleanups.push(() => document.removeEventListener("click", play, true));
 
     cleanups.push(() => revealObserver?.disconnect());
+
+    // The band film opens on its 0:01 still; the first play starts it at 0.
+    cleanups.push(startBandFilmAtZero(document));
 
     // The Burbank map, drawn with MapLibre into the freeze's map mount, and
     // its legend chips (frozen-map.ts).
