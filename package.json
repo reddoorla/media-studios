@@ -63,7 +63,7 @@
   },
   "dependencies": {
     "@lucide/svelte": "^1.17.0",
-    "@maplibre/maplibre-gl-style-spec": "27.4.0",
+    "@maplibre/maplibre-gl-style-spec": "27.6.0",
     "@prismicio/client": "^7.21.8",
     "@prismicio/svelte": "^3.0.0",
     "@reddoorla/maintenance": "^0.122.0",
