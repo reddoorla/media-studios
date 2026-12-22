@@ -103,8 +103,8 @@ const SECTION_NAMES: Readonly<Record<string, string>> = {
  * Every link to a named section uses its name, so the address reads
  * `/#amenities` and not `/#page-block-4` (Nicole, 12-22; the same repair as
  * the Tower's, reddoorla/the-tower-burbank#38). The name's target is an empty
- * span just inside the band. The band keeps its id, so its stylesheet rules
- * still match and an old `/#page-block-4` link still lands. A building page
+ * span just inside the band. The band keeps its id: this site's own CSS and
+ * scripts find bands by it, and an old `/#page-block-4` link still lands. A building page
  * numbers its own, different bands from 1 too, so targets go only on the page
  * that has all four sections: home. LEDGER "[patch] named sections".
  */
@@ -116,7 +116,7 @@ export function nameSectionAnchors(html: string): string {
   if (!Object.keys(SECTION_NAMES).every((id) => html.includes(` id="${id}"`))) return linked;
   return linked.replace(/<[a-z]+\b[^>]*\bid="(page-block-\d+)"[^>]*>/g, (tag, id: string) => {
     const name = SECTION_NAMES[id];
-    return name ? `${tag}<span id="${name}" class="rd-anchor" aria-hidden="true"></span>` : tag;
+    return name ? `${tag}<span id="${name}" class="rd-anchor"></span>` : tag;
   });
 }
 
