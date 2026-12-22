@@ -51,8 +51,9 @@ export type OwnFile = readonly [one: string, two?: string];
  *
  * The logo is hairlines, so its size matters: shrunk by the browser from the
  * 1183-wide original, some strokes came out black and others vanished (review
- * round 1). These are the resized copies live's own loader asks for at each
- * box and density (`w:300`, `w:500`, `w:800`).
+ * round 1). These are three of the resized copies live's own loader asks for
+ * (`w:300`, `w:500`, `w:800`), the nearest to each box at one and two pixel
+ * densities; its loader picks among more sizes, by viewport.
  */
 export const OWN_FILES: Readonly<Record<string, Readonly<Record<string, OwnFile>>>> = {
   // TBP-Outline-Web.png: the Burbank Portfolio logo.
