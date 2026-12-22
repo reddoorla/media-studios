@@ -44,7 +44,7 @@ Each of the six live pages is the live page's own markup and stylesheet, frozen,
 
 ## Findings on the live site (for the client's information)
 
-- **Two images on the live site have been broken for some time.** `bf56be7d…png` (a rule in the footer's contact column) and `f4d5a5fe…png` (the Burbank Portfolio logo in the footer) answer HTTP 403/500 from both of Blux's hosts, so no visitor sees them. The port leaves both empty, as a visitor sees them, and names the logo's link "The Burbank Portfolio".
+- **Two images were broken on the live site for a while, and are back.** `bf56be7d…png` (the double rule under section headings and in the footer) and `f4d5a5fe…png` (the Burbank Portfolio logo under "A Property Within" and in every footer) answered HTTP 403/500 from both of Blux's hosts when the port was captured, so the port first left them empty. On 2026-12-22 Blux served both again. The port now ships its own copies (`static/brand/`), which show wherever the Prismic slot is empty; an image added in Prismic replaces them.
 - **Four images are served only as renditions.** Their originals (on the Pinnacle's Blux uuid) answer 403, so the port uploaded the largest rendition live serves.
 - **The live site's analytics tag is dead.** Its only tag is `UA-67566170-3`, a Universal Analytics property Google shut down in 2024. The port ships no analytics; a GA4 property is a launch decision (runbook step 7).
 - **`/robots.txt` answers 404 on live**, and the apex, `www` and `http://` all answer 200 with the same page (duplicates). The port ships a real `robots.txt` and a sitemap; the apex becomes primary at launch.

@@ -38,6 +38,21 @@ export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
  */
 export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set(decorativeMedia);
 
+/**
+ * Live's images that this site serves itself, by media file, for a slot that
+ * holds no image. Blux's CDN refused both files (HTTP 403/500) when the site
+ * was captured, so their slots were seeded empty, and the logo under "A
+ * Property Within" was a link round nothing (#20). The CDN served them again on
+ * 2026-12-22; these are its bytes, unchanged. An image an editor puts in the
+ * slot wins.
+ */
+export const OWN_FILES: Readonly<Record<string, string>> = {
+  // TBP-Outline-Web.png, 1183x72: the Burbank Portfolio logo.
+  "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": "/brand/the-burbank-portfolio-logo.png",
+  // 40px_lines.png, 40x7: the double rule under section headings.
+  "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": "/brand/section-rule.png",
+};
+
 const mediaOf = (tag: string): string | undefined => /\bdata-media="([^"]+)"/.exec(tag)?.[1];
 
 export const escapeAttr = (s: string): string =>
@@ -104,6 +119,16 @@ function cssUrl(url: string | undefined): string {
     /['"()\\<>\s]/g,
     (c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0").toUpperCase(),
   );
+}
+
+/** The file of ours each background token falls back to, where it has one. */
+function ownFilesOf(template: string): Map<string, string> {
+  const own = new Map<string, string>();
+  for (const m of template.matchAll(BG_TAG_RE)) {
+    const path = OWN_FILES[mediaOf(m[0]) ?? ""];
+    if (path) own.set(m[3]!, path);
+  }
+  return own;
 }
 
 interface Crop {
@@ -227,7 +252,8 @@ function phoneUrl(
 
 /**
  * Replace every slot token in `template` with its value from `values`. A missing
- * key resolves to empty (never leaves a raw token). CSS `url(...)` image tokens
+ * key resolves to empty (never leaves a raw token), or to the site's own file
+ * for the two images in `OWN_FILES`. CSS `url(...)` image tokens
  * are quoted so query-string commas (`?auto=format,compress`) stay valid.
  *
  * A background's url sits in an inline `style`, which cannot choose by
@@ -243,9 +269,11 @@ function phoneUrl(
 export function substitute(template: string, values: Map<string, SlotValue>): string {
   const crops = cropsOf(template);
   const sizes = sizesOf(template);
+  const own = ownFilesOf(template);
   const imageUrl = (key: string): string => {
     const value = values.get(key);
-    return cssUrl(withSize(withCrop(value, crops.get(key)), value, sizes.get(key)));
+    const url = cssUrl(withSize(withCrop(value, crops.get(key)), value, sizes.get(key)));
+    return url || (own.get(key) ?? "");
   };
   const phoneRules: string[] = [];
   const marked = template.replace(BG_TAG_RE, (tag, _n, _a, key: string) => {
