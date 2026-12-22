@@ -194,7 +194,7 @@
     "alt": "",
     "decorative": false,
     "clientReview": false,
-    "note": "The Burbank Portfolio logo, under \"A PROPERTY WITHIN\" on home and in every footer. Its link carries the name \"The Burbank Portfolio\", so the image needs no alt of its own. The CDN refused it at capture (HTTP 500) and serves it again since 2026-12-22; the site serves its own copy, static/brand/the-burbank-portfolio-logo.png (#20)."
+    "note": "The Burbank Portfolio logo, under \"A PROPERTY WITHIN\" on home and in every footer. Its link carries the name \"The Burbank Portfolio\", so the image needs no alt of its own. The CDN refused it at capture (HTTP 500) and serves it again since 2026-12-22; the site serves its own copies, static/brand/the-burbank-portfolio-logo-*.png (#20)."
   },
   "cfc17af2-ff1f-40a4-a5bf-4123cd5f355c.png": {
     "title": "worthe.png",

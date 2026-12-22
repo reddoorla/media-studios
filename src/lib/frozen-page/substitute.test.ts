@@ -436,28 +436,39 @@ describe("substitute — live's image crops", () => {
 
 describe("the files this site serves itself, for a slot with no image (#20)", () => {
   const LOGO = "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png";
-  const tag = `<div data-media="${LOGO}" style="background-image:url(⟦i:s3.i0⟧)"></div>`;
+  const tag = (media = LOGO, width = "300px") =>
+    `<div data-media="${media}" style="max-width: 9px; width: ${width};;background-image:url(⟦i:s3.i0⟧)"></div>`;
 
-  it("draws the committed file while the Prismic slot is empty or missing", () => {
-    const own = `url('${OWN_FILES[LOGO]}')`;
-    expect(OWN_FILES[LOGO]).toMatch(/^\//);
-    expect(substitute(tag, vals({ "s3.i0": {} }))).toContain(own);
-    expect(substitute(tag, vals({}))).toContain(own);
+  it("draws the committed file for its box while the Prismic slot is empty or missing", () => {
+    for (const [media, boxes] of Object.entries(OWN_FILES)) {
+      for (const [width, [one, two]] of Object.entries(boxes)) {
+        for (const values of [vals({ "s3.i0": {} }), vals({})]) {
+          const out = substitute(tag(media, width), values);
+          expect(out).toContain(`background-image:url('${one}')`);
+          if (two) expect(out).toContain(`image-set(url('${one}') 1x, url('${two}') 2x)`);
+        }
+      }
+    }
   });
 
   it("gives way to the image an editor puts in the slot", () => {
-    const out = substitute(tag, vals({ "s3.i0": { url: "https://images.prismic.io/x/new.png" } }));
+    const out = substitute(
+      tag(),
+      vals({ "s3.i0": { url: "https://images.prismic.io/x/new.png" } }),
+    );
     expect(out).toContain("url('https://images.prismic.io/x/new.png')");
-    expect(out).not.toContain(OWN_FILES[LOGO]!);
+    expect(out).not.toContain("/brand/");
   });
 
   it("leaves any other empty slot empty, never another image", () => {
-    const other = tag.replace(LOGO, "11111111-1111-1111-1111-111111111111.png");
-    expect(substitute(other, vals({}))).toContain("url('')");
+    const out = substitute(tag("11111111-1111-1111-1111-111111111111.png"), vals({}));
+    expect(out).toContain("url('')");
   });
 
   it("names only files that are committed", () => {
-    for (const path of Object.values(OWN_FILES)) {
+    const paths = Object.values(OWN_FILES).flatMap((boxes) => Object.values(boxes).flat());
+    expect(paths.length).toBeGreaterThan(0);
+    for (const path of paths) {
       expect(readFileSync(`static${path}`).subarray(1, 4).toString(), path).toBe("PNG");
     }
   });

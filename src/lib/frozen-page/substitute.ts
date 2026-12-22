@@ -38,19 +38,38 @@ export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
  */
 export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set(decorativeMedia);
 
+/** An image this site serves itself: at one pixel density, and at two. */
+export type OwnFile = readonly [one: string, two?: string];
+
 /**
- * Live's images that this site serves itself, by media file, for a slot that
- * holds no image. Live's CDN refused both files (HTTP 403/500) when the site
- * was captured, so their slots were seeded empty, and the logo under "A
- * Property Within" was a link round nothing (#20). The CDN served them again on
- * 2026-12-22; these are its bytes, unchanged. An image an editor puts in the
- * slot wins.
+ * Live's images that this site serves itself, for a slot that holds no image:
+ * by media file, then by the width of the box its tag draws it in. Live's CDN
+ * refused both files (HTTP 403/500) when the site was captured, so their slots
+ * were seeded empty, and the logo under "A Property Within" was a link round
+ * nothing (#20). The CDN served them again on 2026-12-22; these are its bytes,
+ * unchanged. An image an editor puts in the slot wins.
+ *
+ * The logo is hairlines, so its size matters: shrunk by the browser from the
+ * 1183-wide original, some strokes came out black and others vanished (review
+ * round 1). These are the resized copies live's own loader asks for at each
+ * box and density (`w:300`, `w:500`, `w:800`).
  */
-export const OWN_FILES: Readonly<Record<string, string>> = {
-  // TBP-Outline-Web.png, 1183x72: the Burbank Portfolio logo.
-  "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": "/brand/the-burbank-portfolio-logo.png",
+export const OWN_FILES: Readonly<Record<string, Readonly<Record<string, OwnFile>>>> = {
+  // TBP-Outline-Web.png: the Burbank Portfolio logo.
+  "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": {
+    // Under "A Property Within" on home, where it fills the column.
+    "1183px": [
+      "/brand/the-burbank-portfolio-logo-500.png",
+      "/brand/the-burbank-portfolio-logo-800.png",
+    ],
+    // In every footer.
+    "300px": [
+      "/brand/the-burbank-portfolio-logo-300.png",
+      "/brand/the-burbank-portfolio-logo-500.png",
+    ],
+  },
   // 40px_lines.png, 40x7: the double rule under section headings.
-  "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": "/brand/section-rule.png",
+  "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": { "40px": ["/brand/section-rule.png"] },
 };
 
 const mediaOf = (tag: string): string | undefined => /\bdata-media="([^"]+)"/.exec(tag)?.[1];
@@ -122,14 +141,22 @@ function cssUrl(url: string | undefined): string {
 }
 
 /** The file of ours each background token falls back to, where it has one. */
-function ownFilesOf(template: string): Map<string, string> {
-  const own = new Map<string, string>();
+function ownFilesOf(template: string): Map<string, OwnFile> {
+  const own = new Map<string, OwnFile>();
   for (const m of template.matchAll(BG_TAG_RE)) {
-    const path = OWN_FILES[mediaOf(m[0]) ?? ""];
-    if (path) own.set(m[3]!, path);
+    const width = /\bstyle="(?:[^"]*;)?\s*width:\s*([\d.]+px)/.exec(m[0])?.[1];
+    const file = OWN_FILES[mediaOf(m[0]) ?? ""]?.[width ?? ""];
+    if (file) own.set(m[3]!, file);
   }
   return own;
 }
+
+/** One of our files as a `background-image` value. With a second density it is
+ *  declared twice, so a browser without `image-set` keeps the first. */
+const ownBackground = ([one, two]: OwnFile): string =>
+  two
+    ? `url('${one}');background-image:image-set(url('${one}') 1x, url('${two}') 2x)`
+    : `url('${one}')`;
 
 interface Crop {
   x: number;
@@ -272,8 +299,7 @@ export function substitute(template: string, values: Map<string, SlotValue>): st
   const own = ownFilesOf(template);
   const imageUrl = (key: string): string => {
     const value = values.get(key);
-    const url = cssUrl(withSize(withCrop(value, crops.get(key)), value, sizes.get(key)));
-    return url || (own.get(key) ?? "");
+    return cssUrl(withSize(withCrop(value, crops.get(key)), value, sizes.get(key)));
   };
   const phoneRules: string[] = [];
   const marked = template.replace(BG_TAG_RE, (tag, _n, _a, key: string) => {
@@ -290,7 +316,11 @@ export function substitute(template: string, values: Map<string, SlotValue>): st
   return (
     annotateAlts(marked, values)
       .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
-      .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(imageUrl(key))}')`)
+      .replace(IMG_URL_RE, (_, key: string) => {
+        const url = imageUrl(key);
+        const file = own.get(key);
+        return !url && file ? ownBackground(file) : `url('${escapeAttr(url)}')`;
+      })
       .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url))) +
     phoneStyle
   );
