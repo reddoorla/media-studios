@@ -91,6 +91,35 @@ export function homeNavAnchors(html: string): string {
   );
 }
 
+/** The home page's sections the menu links to, by the menu's own words. */
+const SECTION_NAMES: Readonly<Record<string, string>> = {
+  "page-block-1": "vision",
+  "page-block-4": "amenities",
+  "page-block-6": "burbank",
+  "page-block-12": "contact",
+};
+
+/**
+ * Every link to a named section uses its name, so the address reads
+ * `/#amenities` and not `/#page-block-4` (Nicole, 12-22; the same repair as
+ * the Tower's, reddoorla/the-tower-burbank#38). The name's target is an empty
+ * span just inside the band. The band keeps its id, so its stylesheet rules
+ * still match and an old `/#page-block-4` link still lands. A building page
+ * numbers its own, different bands from 1 too, so targets go only on the page
+ * that has all four sections: home. LEDGER "[patch] named sections".
+ */
+export function nameSectionAnchors(html: string): string {
+  const linked = html.replace(/href="\/#(page-block-\d+)"/g, (link, id: string) => {
+    const name = SECTION_NAMES[id];
+    return name ? `href="/#${name}"` : link;
+  });
+  if (!Object.keys(SECTION_NAMES).every((id) => html.includes(` id="${id}"`))) return linked;
+  return linked.replace(/<[a-z]+\b[^>]*\bid="(page-block-\d+)"[^>]*>/g, (tag, id: string) => {
+    const name = SECTION_NAMES[id];
+    return name ? `${tag}<span id="${name}" class="rd-anchor" aria-hidden="true"></span>` : tag;
+  });
+}
+
 /**
  * The nav's "Buildings" item opens its five links only from live's script (a
  * hover or a tap on a bare `<div>`), so without JS they cannot be reached, and
@@ -364,6 +393,7 @@ const REPAIRS: ReadonlyArray<(html: string) => string> = [
   fixMenuButton,
   nameMenuToggle,
   homeNavAnchors,
+  nameSectionAnchors,
   focusableSubnav,
   darkenLightGrounds,
   addPrivacyLink,
@@ -403,6 +433,9 @@ export const FROZEN_ENHANCE_CSS = [
   ".block-effects.rd-fx-wait{opacity:0!important;transform:translateY(18px)!important;transition:none!important}",
   ".block-effects.rd-fx-run{opacity:1!important;transform:none!important;transition:opacity .65s cubic-bezier(.2,.55,.88,.95),transform .65s cubic-bezier(.2,.55,.88,.95)!important}",
   '[id^="page-block-"]{scroll-margin-top:70px}',
+  // The section names' targets (nameSectionAnchors): empty and out of flow,
+  // with the same scroll margins as the bands they sit in.
+  ".rd-anchor{position:absolute;width:0;height:0;overflow:hidden;scroll-margin-top:70px}",
   // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
   // jumps by 100px. Live has neither: the gutter narrows every column by 15px
   // where scrollbars overlay, and the padding stacks on the scroll-margin
@@ -417,7 +450,7 @@ export const FROZEN_ENHANCE_CSS = [
   // narrower the bar is 40px (measured on live 2026-12-15 at 320 to 800; 70.4
   // from 801), so every phone page sat 30px low with a white strip over the
   // hero. Anchors clear the 40px bar there too.
-  '@media (max-width:800px){.frozen-root{padding-top:40px!important}#page-content,[id^="page-block-"]{scroll-margin-top:40px}}',
+  '@media (max-width:800px){.frozen-root{padding-top:40px!important}#page-content,[id^="page-block-"],.rd-anchor{scroll-margin-top:40px}}',
   // Live's script moves the menu button to the top corner when the menu
   // opens (`top:10px; margin-top:0`, measured at 390); the checkbox's checked
   // state does it here, with or without JS.
