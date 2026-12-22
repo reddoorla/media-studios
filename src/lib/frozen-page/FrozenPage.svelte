@@ -10,6 +10,7 @@
     FROZEN_ENHANCE_CSS,
   } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
+  import { holdSection } from "$lib/frozen-page/hold";
   import { startBandFilmAtZero } from "$lib/frozen-page/band-film";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { styleTag, type SlotValue } from "$lib/frozen-page/substitute";
@@ -132,6 +133,10 @@
   // still below the fold, never above-fold ones, so nothing visible flashes.
   onMount(() => {
     const cleanups: (() => void)[] = [];
+
+    // A link opened straight to a section lands on it (hold.ts). First, so it
+    // sees where the browser put the page before the rest moves anything.
+    cleanups.push(holdSection());
 
     // Sticky nav: the live site's runtime flips the `data-type="sticky"` nav from its
     // settled position:absolute to fixed once the page scrolls (measured on
