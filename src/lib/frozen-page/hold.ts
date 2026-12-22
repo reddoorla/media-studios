@@ -1,11 +1,11 @@
 // A link opened straight to a section lands on it.
 //
-// The browser jumps to a `#section` address once, early. The page above can
-// still change height after that: the web fonts rewrap its text, and the page's
-// own script pins the bar and measures the sliders. Chromium keeps the section
-// in place through that. WebKit and Firefox do not always (Contact
-// rested 120 to 134px high in Firefox at 1280, under the bar). So the page is
-// aimed once more when it is in, and only for a visitor who has not moved it.
+// The browser jumps to a `#section` address once, early, and the page above can
+// still change height after that. Chromium keeps the section in place through
+// it. WebKit and Firefox do not always: Contact rested 120 to 134px high in
+// Firefox at 1280, under the bar. What moved it there was not traced; the web
+// fonts rewrap the text above. So the page is aimed once more when it is in,
+// and only for a visitor who has not moved it.
 //
 // The same guard as glide.ts on the Pinnacle, the Pointe, the Tower and the
 // Portfolio (reddoorla/the-pinnacle#26), without the glide: links here jump.
@@ -58,7 +58,7 @@ export function holdSection(): () => void {
   };
   const lastAim = async () => {
     await document.fonts?.ready;
-    // The slider and the grids lay out again on the same promise: let them.
+    // Let the page lay out in the fonts first.
     await new Promise(requestAnimationFrame);
     stopListening();
     if (mounted && section && onlySlipped(section)) section.scrollIntoView({ behavior: "instant" });
