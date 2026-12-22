@@ -881,3 +881,13 @@ Nicole asked that the page blocks be named so the URL reads like "/amenities"; t
 **Measured on the preview** at 1280, 900 and 390: every click, direct load and old link on home puts the section's top at the bar's bottom (70px, or 40 on a phone), and so do the four menu links clicked from `/2255-ontario`. The first run of that check timed out waiting for home to hydrate while the full test suite ran beside it; run alone, home hydrated in 1.3s on the preview and 1.5s on the mirror.
 
 Usage: recorded once for the whole four-site session, in reddoorla/reddoor-workspace `journal/`, entry `worthe-section-names`.
+
+## 2026-12-22 — A link opened straight to a section lands on it in Firefox and Safari (#24)
+
+`/#contact` rested 120 to 134px too high at 1280 in Firefox, on 3 of 3 production loads, so the section started under the bar. The browser jumps to a `#section` address early, and the page above still changes height after that; Chromium holds the section in place through it, and WebKit and Firefox do not always. `hold.ts` aims at the section once more after the load event and the fonts, for a visitor who has not moved the page. It is the guard of `glide.ts` on the Pinnacle (reddoorla/the-pinnacle#26), without the glide, because links here jump.
+
+**Belief corrected on contact.** This site was the control for the other four: it already jumped at once, and Chromium landed 12 of 12 even with the fonts held back 1.5s, so it was written down as sound. Only Chromium had been measured. A review of the sibling PRs asked for the other two engines, and it failed on the first run.
+
+**Left open.** A page that changes height between the browser's jump and the script's start, in a browser that does not hold its place, is not aimed again: the script cannot tell that from a visitor's scroll (up to 48px of it is allowed for). And a visitor who moves the page less than half a screen with no input event before it has loaded is brought back to the section.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe anchor landing), because one session did all six sites.

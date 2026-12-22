@@ -341,3 +341,56 @@ test("each section link, and its old address, lands clear of the bar", async ({ 
     }
   }
 });
+
+// Chromium holds a section in place as the page above it changes; WebKit and
+// Firefox do not always. The growth comes with the load event here, with
+// Chromium's own hold switched off.
+test(
+  "a link opened straight to a section lands on it when the page above grows as it finishes loading",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    // It measures a box and is still @smoke: it compares the page with its own
+    // scroll margin, so no change of size can turn it red, and a link that
+    // misses is a client's bug.
+    await page.route("**/held-until-started.png", async (route) => {
+      // Landed, and the page's own script running: it is what pins the bar.
+      await page.waitForFunction(
+        () =>
+          document.querySelector<HTMLElement>('nav[data-type="sticky"]')?.style.position ===
+          "fixed",
+      );
+      await route.abort();
+    });
+    await page.addInitScript(() => {
+      window.addEventListener("load", () => {
+        document.documentElement.style.overflowAnchor = "none";
+        const before = document.documentElement.scrollHeight;
+        const late = document.createElement("div");
+        late.style.height = "300px";
+        document.getElementById("page-block-1")!.before(late);
+        document.documentElement.dataset.grew = String(
+          document.documentElement.scrollHeight - before,
+        );
+      });
+      // A picture on its way holds the load event back.
+      new Image().src = "/held-until-started.png";
+    });
+    await page.goto("/#burbank");
+    await expect
+      .poll(() => page.evaluate(() => Number(document.documentElement.dataset.grew ?? 0)))
+      .toBeGreaterThan(100);
+    // How far the page rests from where the section's own scroll margin puts
+    // it, or from the page's end where that comes first.
+    const off = () =>
+      page.evaluate(() => {
+        const target = document.getElementById("burbank")!;
+        const wanted =
+          target.getBoundingClientRect().top +
+          window.scrollY -
+          parseFloat(getComputedStyle(target).scrollMarginTop);
+        const end = document.documentElement.scrollHeight - window.innerHeight;
+        return Math.abs(window.scrollY - Math.min(wanted, end));
+      });
+    await expect.poll(off).toBeLessThanOrEqual(8);
+  },
+);
