@@ -124,12 +124,7 @@ describe.each(PAGES)("the render-time patches on %s", (uid) => {
     const hrefs = [...page().querySelectorAll<HTMLAnchorElement>("nav a.data-hashlink")].map((a) =>
       a.getAttribute("href"),
     );
-    expect(hrefs).toEqual([
-      "/#page-block-1",
-      "/#page-block-4",
-      "/#page-block-6",
-      "/#page-block-12",
-    ]);
+    expect(hrefs).toEqual(["/#vision", "/#amenities", "/#burbank", "/#contact"]);
   });
 
   it("makes the Buildings trigger focusable, so its five links can be reached", () => {
@@ -288,6 +283,35 @@ describe("linkDataLinks", () => {
     expect(linkDataLinks('<div id="a" data-link="/elsewhere">')).toContain(
       '<a class="rd-datalink" href="/elsewhere" tabindex="-1" aria-hidden="true"></a>',
     );
+  });
+});
+
+describe("the named sections (Nicole, 12-22)", () => {
+  const parse = (uid: string) =>
+    new DOMParser().parseFromString(enhanceFrozenHtml(templateOf(uid)), "text/html");
+
+  it("names home's four sections, each in its own band", () => {
+    const doc = parse("home");
+    for (const [name, band] of [
+      ["vision", "page-block-1"],
+      ["amenities", "page-block-4"],
+      ["burbank", "page-block-6"],
+      ["contact", "page-block-12"],
+    ] as const) {
+      const targets = doc.querySelectorAll(`[id="${name}"]`);
+      expect(targets.length, `#${name}`).toBe(1);
+      expect(targets[0]!.closest('[id^="page-block-"]')?.id, `#${name}`).toBe(band);
+      // An old link still lands: the band keeps the id the freeze gave it.
+      expect(doc.querySelectorAll(`[id="${band}"]`).length, `#${band}`).toBe(1);
+    }
+  });
+
+  it.each(PAGES)("leaves no builder name in a link on %s", (uid) => {
+    expect(parse(uid).querySelectorAll('a[href*="#page-block-"]').length).toBe(0);
+  });
+
+  it.each(PAGES.filter((uid) => uid !== "home"))("names none of %s's own bands", (uid) => {
+    expect(parse(uid).querySelectorAll(".rd-anchor").length).toBe(0);
   });
 });
 

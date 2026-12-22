@@ -104,7 +104,7 @@ test.describe("with scripting off", () => {
     async ({ page }) => {
       await open(page, 1280, "/2255-ontario");
       await page.locator("nav .navigation0h-d a.data-hashlink").nth(1).click();
-      await expect(page).toHaveURL(/\/#page-block-4$/);
+      await expect(page).toHaveURL(/\/#amenities$/);
       await expect(page.locator("#page-block-4")).toBeInViewport();
     },
   );
@@ -301,4 +301,43 @@ test.describe("with motion allowed", () => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     await expect.poll(() => page.locator(".block-effects.rd-fx-wait").count()).toBeGreaterThan(0);
   });
+});
+
+test("the menu names its sections, without scripts", { tag: "@smoke" }, async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  for (const name of ["vision", "amenities", "burbank", "contact"]) {
+    await expect(page.locator(`nav a[href="/#${name}"]`), name).not.toHaveCount(0);
+    await expect(page.locator(`#${name}`), name).toHaveCount(1);
+  }
+  await expect(page.locator("nav a[href*='#page-block-']")).toHaveCount(0);
+  await context.close();
+});
+
+// Untagged: it measures boxes, so it is scaffold tier.
+test("each section link, and its old address, lands clear of the bar", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const landed = (band: string) =>
+    page.evaluate((id) => {
+      const top = document.getElementById(id)!.getBoundingClientRect().top;
+      const bar = document.querySelector("#navigation0")!.getBoundingClientRect().bottom;
+      return top - bar >= -1 && top - bar < 80;
+    }, band);
+  for (const width of [1280, 900, 390]) {
+    for (const [name, band] of [
+      ["vision", "page-block-1"],
+      ["amenities", "page-block-4"],
+      ["burbank", "page-block-6"],
+      ["contact", "page-block-12"],
+    ] as const) {
+      await open(page, width);
+      await page.locator(`a[href="/#${name}"]`).first().dispatchEvent("click");
+      await expect.poll(() => landed(band), { message: `#${name} at ${width}px` }).toBe(true);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(() => landed(band)).toBe(false);
+      await page.evaluate((id) => (location.hash = id), band);
+      await expect.poll(() => landed(band), { message: `#${band} at ${width}px` }).toBe(true);
+    }
+  }
 });
