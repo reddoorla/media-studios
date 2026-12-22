@@ -869,3 +869,13 @@ Nicole: "TBP logo missing here", under "A Property Within" on the mirror; she co
 Two review rounds (Opus): round 1 dirty (the hairlines), round 2 clean, its one minor folded in.
 
 Usage: $4.60, 614/36929 tokens, 7206235/361309 cache, rate limit allowed (session total before landing)
+
+## 2026-12-22 — The menu's links read #vision, #amenities, #burbank and #contact (#22, #23)
+
+Nicole asked that the page blocks be named so the URL reads like "/amenities"; the operator widened it from the Pinnacle to every TBP mirror. `nameSectionAnchors` rewrites the menu's hrefs and puts an empty, named span inside each of home's four bands. The bands keep their builder ids, because the frozen stylesheet and any saved `/#page-block-N` link both need them.
+
+**What this site needed that the others did not.** The menu is on six pages and always points at home (`/#…`), and each building page numbers its own, different bands from 1. Copying the Tower's repair would have put `#vision` on every building page's first band. Targets go only on the page that holds all four sections, and a test fails if a building page gets one.
+
+**Measured on the preview** at 1280, 900 and 390: every click, direct load and old link on home puts the section's top at the bar's bottom (70px, or 40 on a phone), and so do the four menu links clicked from `/2255-ontario`. The first run of that check timed out waiting for home to hydrate while the full test suite ran beside it; run alone, home hydrated in 1.3s on the preview and 1.5s on the mirror.
+
+Usage: recorded once for the whole four-site session, in reddoorla/reddoor-workspace `journal/`, entry `worthe-section-names`.
