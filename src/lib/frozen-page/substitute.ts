@@ -40,7 +40,7 @@ export const DECORATIVE_MEDIA: ReadonlySet<string> = new Set(decorativeMedia);
 
 /**
  * Live's images that this site serves itself, by media file, for a slot that
- * holds no image. Blux's CDN refused both files (HTTP 403/500) when the site
+ * holds no image. Live's CDN refused both files (HTTP 403/500) when the site
  * was captured, so their slots were seeded empty, and the logo under "A
  * Property Within" was a link round nothing (#20). The CDN served them again on
  * 2026-12-22; these are its bytes, unchanged. An image an editor puts in the
