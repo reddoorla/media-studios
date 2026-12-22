@@ -884,6 +884,8 @@ Usage: recorded once for the whole four-site session, in reddoorla/reddoor-works
 
 ## 2026-12-22 — A link opened straight to a section lands on it in Firefox and Safari (#24)
 
+> Superseded in part by 2026-12-22 — The Firefox miss behind #24 was the test browser's.
+
 `/#contact` rested 120 to 134px too high at 1280 in Firefox, on 3 of 3 production loads, so the section started under the bar. The browser jumps to a `#section` address early, and the page above still changes height after that; Chromium holds the section in place through it, and WebKit and Firefox do not always. `hold.ts` aims at the section once more after the load event and the fonts, for a visitor who has not moved the page. It is the guard of `glide.ts` on the Pinnacle (reddoorla/the-pinnacle#26), without the glide, because links here jump.
 
 **Belief corrected on contact.** This site was the control for the other four: it already jumped at once, and Chromium landed 12 of 12 even with the fonts held back 1.5s, so it was written down as sound. Only Chromium had been measured. A review of the sibling PRs asked for the other two engines, and it failed on the first run.
@@ -899,3 +901,13 @@ Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22,
 On the production build answered as `https://mediastudiosburbank.com`, with Google intercepted, the loader was requested once per load at 1280, 900 and 390 with no CSP refusal, and never on localhost. The control, with the loader host stripped from the CSP, failed as it should (run on reddoorla/the-pointe-burbank).
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22), because one session did all six sites.
+
+## 2026-12-22 — The Firefox miss behind #24 was the test browser's
+
+**Belief corrected on contact.** #24 said `/#contact` rested 120 to 134px high in Firefox for visitors. It did not. The check after deploy missed again, on 1 of 3 loads and then on 14 of 24, and a trace showed why: 0.2 to 0.4s after load `#burbank_map` went from 600px to 112. The headless Firefox on the runner had no WebGL 2, so `frozen-map.ts` put its short note where the map goes and the page below moved up 488px. With Firefox run under a virtual display, where it draws the map, the build from before #24 landed every section link at 1280, 900 and 390: 192 of 192 loads on natural fonts and 72 of 72 with the fonts held back 1.5s.
+
+**What hid it.** "3 of 3" looked like a steady fault, and the preview runs after the fix passed 48 of 48, because there the collapse came before the last aim. #24's body even said the cause "was not traced"; that was the moment to trace it.
+
+**What stays.** `hold.ts` is kept as a guard, as on the FIT mirror, where the same test shows a real fault (`#locations`, 14 of 14 loads before, none after). It changes nothing a visitor sees here. A visitor whose browser cannot draw the map can still see `/#contact` rest up to 134px high; keeping the box at 600px would cure that, at the price of a tall empty box, and was not done.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe anchor landing).

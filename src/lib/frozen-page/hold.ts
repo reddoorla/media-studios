@@ -2,10 +2,9 @@
 //
 // The browser jumps to a `#section` address once, early, and the page above can
 // still change height after that. Chromium keeps the section in place through
-// it. WebKit and Firefox do not always: Contact rested 120 to 134px high in
-// Firefox at 1280, under the bar. What moved it there was not traced; the web
-// fonts rewrap the text above. So the page is aimed once more when it is in,
-// and only for a visitor who has not moved it.
+// it; WebKit and Firefox do not always. So the page is aimed once more when it
+// is in, and only for a visitor who has not moved it. On this site that is a
+// guard, not the cure for a fault a visitor had: see docs/workJournal.md, #24.
 //
 // The same guard as glide.ts on the Pinnacle, the Pointe, the Tower and the
 // Portfolio (reddoorla/the-pinnacle#26), without the glide: links here jump.
