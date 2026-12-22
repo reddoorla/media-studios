@@ -902,12 +902,12 @@ On the production build answered as `https://mediastudiosburbank.com`, with Goog
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22), because one session did all six sites.
 
-## 2026-12-22 — The Firefox miss behind #24 was the test browser's
+## 2026-12-22 — The Firefox miss behind #24 was the test browser's (#26)
 
-**Belief corrected on contact.** #24 said `/#contact` rested 120 to 134px high in Firefox for visitors. It did not. The check after deploy missed again, on 1 of 3 loads and then on 14 of 24, and a trace showed why: 0.2 to 0.4s after load `#burbank_map` went from 600px to 112. The headless Firefox on the runner had no WebGL 2, so `frozen-map.ts` put its short note where the map goes and the page below moved up 488px. With Firefox run under a virtual display, where it draws the map, the build from before #24 landed every section link at 1280, 900 and 390: 192 of 192 loads on natural fonts and 72 of 72 with the fonts held back 1.5s.
+**Belief corrected on contact.** #24 said `/#contact` rested 120 to 134px high in Firefox for visitors. In a Firefox that draws the map, it did not. The check after deploy missed again, on 1 of 3 loads and then on 14 of 24, and logging what resized showed why: `#burbank_map` went from 600px to 112. In the 14 misses that came 0.1 to 0.4s after load, once the last aim had run; in the 10 that landed it came within about 15ms of load, in time for it. The headless Firefox on the runner had no WebGL 2, so `frozen-map.ts` put its short note where the map goes and the page below moved up 488px. With Firefox run under a virtual display, where it draws the map, the build from before #24 landed every section link at 1280, 900 and 390: 192 of 192 loads on natural fonts and 72 of 72 with the fonts held back 1.5s.
 
-**What hid it.** "3 of 3" looked like a steady fault, and the preview runs after the fix passed 48 of 48, because there the collapse came before the last aim. #24's body even said the cause "was not traced"; that was the moment to trace it.
+**What hid it.** "3 of 3" looked like a steady fault, and the preview runs after the fix passed 48 of 48, probably because the collapse came before the last aim there (only 3 of the 48 were this link at 1280 on natural fonts). #24's body even said the cause "was not traced"; that was the moment to trace it.
 
-**What stays.** `hold.ts` is kept as a guard, as on the FIT mirror, where the same test shows a real fault (`#locations`, 14 of 14 loads before, none after). It changes nothing a visitor sees here. A visitor whose browser cannot draw the map can still see `/#contact` rest up to 134px high; keeping the box at 600px would cure that, at the price of a tall empty box, and was not done.
+**What stays.** `hold.ts` is kept as a guard, as on the FIT mirror, where the same test shows a real fault (`#locations` at 1280 and 900: 28 of 28 loads before, none after). It changes nothing for a visitor whose browser draws the map. One whose browser cannot is helped on some loads and not on others: `/#contact` can rest 134px high in a window 900px tall, and by the page's sizes more in a shorter one, up to 488px. Keeping the box at 600px would cure it, at the price of a tall empty box, and was not done.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe anchor landing).

@@ -4,7 +4,8 @@
 // still change height after that. Chromium keeps the section in place through
 // it; WebKit and Firefox do not always. So the page is aimed once more when it
 // is in, and only for a visitor who has not moved it. On this site that is a
-// guard, not the cure for a fault a visitor had: see docs/workJournal.md, #24.
+// guard: a browser that draws the map landed without it (docs/workJournal.md,
+// #26).
 //
 // The same guard as glide.ts on the Pinnacle, the Pointe, the Tower and the
 // Portfolio (reddoorla/the-pinnacle#26), without the glide: links here jump.
