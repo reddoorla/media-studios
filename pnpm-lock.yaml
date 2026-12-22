@@ -176,8 +176,8 @@ importers:
         specifier: ^1.17.0
         version: 1.94.0(svelte@5.63.0(@typescript-eslint/types@8.76.0))
       '@maplibre/maplibre-gl-style-spec':
-        specifier: 27.4.0
-        version: 27.4.0
+        specifier: 27.6.0
+        version: 27.6.0
       '@prismicio/client':
         specifier: ^7.21.8
         version: 7.24.0
@@ -640,10 +640,6 @@ packages:
 
   '@maplibre/geojson-vt@7.1.1':
     resolution: {integrity: sha512-o6uB4Sa/6FcY6xH07Y5zY7mHfDlnR+EDxB1jtAoyu+M/pPhdxTfBG87TsMakF+yO99cOy7SZJcSKqk/K+Qhr4g==}
-
-  '@maplibre/maplibre-gl-style-spec@27.4.0':
-    resolution: {integrity: sha512-PrGIutrIVyJBi8wyVM+qBtJrqHDx73HRYV0gJvX1ZcDBXqC2SQtel9KRAOVEy4HcpuUmOP+kcnx0yGKiSmzfQg==}
-    hasBin: true
 
   '@maplibre/maplibre-gl-style-spec@27.6.0':
     resolution: {integrity: sha512-7hmM15WNG8Gyz16XGQQ2lGl6TO7RSXcqoy7FhpexzFNGgpa53/N9hgMh21QtPeiJZUd8ZwotHoKPEliD172vKw==}
@@ -2605,15 +2601,6 @@ snapshots:
     dependencies:
       '@mapbox/point-geometry': 1.1.0
       kdbush: 4.1.0
-
-  '@maplibre/maplibre-gl-style-spec@27.4.0':
-    dependencies:
-      '@mapbox/jsonlint-lines-primitives': 2.0.3
-      '@mapbox/unitbezier': 1.0.0
-      json-stringify-pretty-compact: 4.0.0
-      minimist: 1.2.8
-      quickselect: 3.0.0
-      tinyqueue: 3.0.0
 
   '@maplibre/maplibre-gl-style-spec@27.6.0':
     dependencies:
