@@ -39,14 +39,15 @@ export function rewriteCfEmails(html: string): string {
     );
 }
 
-/** The name of the footer's portfolio link when its logo is not showing. */
+/** The name of the footer's portfolio link when its logo has no alt. */
 export const PORTFOLIO_LINK_NAME = "The Burbank Portfolio";
 
 /**
  * The footer's last link wraps only the Burbank Portfolio logo
- * (`TBP-Outline-Web.png`), which answers HTTP 500 on live and so is left empty
- * (docs/launch-handoff.md). An image-only link with no image has no name
- * (WCAG 2.4.4, 4.1.2): name it after where it goes. A link that already has a
+ * (`TBP-Outline-Web.png`), a CSS background, which this site serves itself
+ * while the Prismic slot is empty (substitute.ts `OWN_FILES`) and so has no alt.
+ * A link round a nameless image has no name (WCAG 2.4.4, 4.1.2): name it after
+ * where it goes. A link that already has a
  * name, from text or its logo's alt, is left alone. LEDGER "[patch] alt text".
  */
 export function namePortfolioLink(html: string): string {

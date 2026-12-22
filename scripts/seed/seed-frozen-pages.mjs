@@ -16,8 +16,9 @@
 //   entities the freezer keeps (`&amp;`) decoded, so an editor reads `&`.
 // - Images are the live originals on Blux's originals host, checked against the
 //   sha256 in matching/spec/capture/manifest.json before upload. Each carries its
-//   alt text from scripts/seed/alt-text.json. The two images live serves as HTTP
-//   403/500 (docs/launch-handoff.md) stay empty, as a visitor sees them today.
+//   alt text from scripts/seed/alt-text.json. The two images live served as HTTP
+//   403/500 at capture have no file in the manifest and stay empty here; the
+//   page draws its own copies of them (substitute.ts `OWN_FILES`).
 // - The film slot (`<video src>`) is the 67.5 MB original re-encoded first:
 //     reddoor-maint video <original.mp4> --profile player --name media-studios-film --out <dir>
 // - The home hero's film (`48330707-…mp4`, 61.9 MB) is not in live's markup:
@@ -158,7 +159,7 @@ export function emailSlots(template) {
  * the original on Blux's originals host, under whichever site's uuid served it
  * (the Pinnacle's, for six of them); or, where that original answers 403, the
  * full-size rendition the capture committed in its place (`renditionOf`). A
- * file live never served at all (HTTP 403/500 on both hosts) has no entry.
+ * file live did not serve at capture (HTTP 403/500 on both hosts) has no entry.
  * @param {{ files: Array<{ url: string, sha256?: string, title?: string, path?: string, renditionOf?: string }> }} manifest
  * @param {Set<string>} wanted
  * @returns {Map<string, { file: string, sha256: string, title?: string, source: { url?: string, path?: string } }>}
@@ -430,7 +431,7 @@ async function main() {
     console.log(`upload ${u.file} (${bytes.length} bytes)${dryRun ? " [dry]" : ""}`);
   }
   console.log(
-    `assets: ${uploads.length} in all, ${uploaded} uploaded, ${uploads.length - uploaded} already there; ${unserved.length} live never serves: ${unserved.join(", ")}`,
+    `assets: ${uploads.length} in all, ${uploaded} uploaded, ${uploads.length - uploaded} already there; ${unserved.length} not in the capture: ${unserved.join(", ")}`,
   );
 
   if (assetsOnly) return console.log("--assets-only: no document written");

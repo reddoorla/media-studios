@@ -38,11 +38,11 @@
     "clientReview": true
   },
   "bf56be7d-863c-4f44-8247-6d92ea7762a9.png": {
-    "title": "bf56be7d-863c-4f44-8247-6d92ea7762a9.png",
+    "title": "40px_lines.png",
     "alt": "",
-    "decorative": false,
-    "clientReview": true,
-    "note": "could not be fetched (CDN returns 500 at every size). Renders 40x7 px under section headings and in the footer, and shows nothing on the live site either; likely a short divider line, so probably decorative once confirmed."
+    "decorative": true,
+    "clientReview": false,
+    "note": "The double rule under section headings and in the footer (40x7). The CDN refused it at capture (HTTP 500) and serves it again since 2026-12-22; the site serves its own copy, static/brand/section-rule.png (#20)."
   },
   "187a2436-2c61-4b8a-a184-5fb17cf0eb9a.jpg": {
     "title": "Media Studios-6.jpg",
@@ -190,11 +190,11 @@
     "clientReview": true
   },
   "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png": {
-    "title": "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png",
+    "title": "TBP-Outline-Web.png",
     "alt": "",
     "decorative": false,
-    "clientReview": true,
-    "note": "could not be fetched (CDN returns 500 at every size). Renders under \"A PROPERTY WITHIN\" on home (498x30) and after \"A Property Within\" in every footer (300x18), blank on the live site too; likely the owner's or portfolio's logo. Needs the original file to write its alt."
+    "clientReview": false,
+    "note": "The Burbank Portfolio logo, under \"A PROPERTY WITHIN\" on home and in every footer. Its link carries the name \"The Burbank Portfolio\", so the image needs no alt of its own. The CDN refused it at capture (HTTP 500) and serves it again since 2026-12-22; the site serves its own copies, static/brand/the-burbank-portfolio-logo-*.png (#20)."
   },
   "cfc17af2-ff1f-40a4-a5bf-4123cd5f355c.png": {
     "title": "worthe.png",

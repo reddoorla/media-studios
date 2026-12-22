@@ -851,3 +851,21 @@ Nicole's MarkUp pin on the mirror asked for frame 0:01 as the still of home's "A
 ## 2026-12-19 — The privacy page's Turnstile clause keeps its space ("your message and is used", not "messageand")
 
 Ported from reddoorla/reddoor-starter#263. Svelte 5 trims whitespace at a block's edge, so the line break between `{#if s.turnstile}` and "and" vanished, and with Turnstile on a visitor read "goes to Reddoor with your messageand is used to confirm the form came from a real browser". "message" now sits inside both branches, so the space is inside a text node; the lawyer's wording is otherwise unchanged. The starter's test came with it: it asserts the full phrase with Turnstile on and off, and it fails on the old page (1 of 15 or 16).
+
+## 2026-12-22 — The Burbank Portfolio logo and the section rule are drawn again (#20, #21)
+
+Nicole: "TBP logo missing here", under "A Property Within" on the mirror; she could hover and click it but not see it. The box and its link were there with `background-image:url('')`.
+
+**Why it was blank, and why nobody was wrong at the time.** The logo (`f4d5a5fe…`) and the double rule under section headings (`bf56be7d…`) answered HTTP 403/500 from both of live's image hosts when this site was captured, so their 16 slots over the six pages (7 logo, 9 rule) were seeded empty, and the handoff recorded them as "blank on live too". On 12-22 the CDN answers 200 for both and live draws them. What came back on the CDN's side, and when, is not known. **A note that says a file is gone is a measurement with a date**: this one was repeated in five files as a fact about live, and only a fresh request showed it had expired.
+
+**The fix is in code, not in Prismic.** `substitute.ts` `OWN_FILES` draws committed copies wherever the slot holds no image, so merging puts it live with no release to publish. An image added in Prismic wins. The cost: an editor sees an empty slot in Prismic while the page shows the logo. Uploading the files to the 16 slots would make the fallback unnecessary.
+
+**Defect in the first version.** It shipped the 1183-wide original, and the browser shrinking it broke the hairlines: darkest pixel 53 against live's 113 in the band at 1280, 31 against 161 at 390 (1x). I had seen it at 390 and called it "sharper"; review round 1 rated it major, rightly. It now ships live's 300, 500 and 800 copies through `image-set`. Darkest pixel and mean equal live's in 9 of 12 box, width and density cases; the other three differ because live's loader picks a neighbouring size.
+
+**What the suite could not see.** Nothing failed on an image with an empty address. `tests/smoke/frozen-images.spec.ts` now checks all six pages. Its first version skipped any element with no background at all, so it would have passed an empty slot rendered as `none`. It also waited for `load`, which timed out once here on Prismic's photos and film; it waits for the document now.
+
+**The built-output test earned its place**: a comment naming the old builder, on an exported object, survives into the server bundle and turned `ci / ci` red.
+
+Two review rounds (Opus): round 1 dirty (the hairlines), round 2 clean, its one minor folded in.
+
+Usage: $4.60, 614/36929 tokens, 7206235/361309 cache, rate limit allowed (session total before landing)

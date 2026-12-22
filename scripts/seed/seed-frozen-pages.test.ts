@@ -31,7 +31,7 @@ const pages = Object.fromEntries(
     },
   ]),
 );
-/** The two images live never serves (HTTP 403/500 on both hosts): no upload. */
+/** The two images live did not serve at capture (HTTP 403/500): no upload. */
 const UNSERVED = new Set([
   "bf56be7d-863c-4f44-8247-6d92ea7762a9.png",
   "f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png",
