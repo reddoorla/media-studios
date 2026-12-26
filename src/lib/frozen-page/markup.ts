@@ -30,7 +30,9 @@ export const SERVER_MARKUP = "<!-- the server's markup -->";
  * markup, and Svelte keeps an `{@html}` block's server markup without reading
  * its value (FrozenPage.svelte), so the file would be fetched to be thrown
  * away. The root layout marks the page `data-hydrated` once that is over; a
- * page opened from another one, or refreshed in a preview, needs the file.
+ * page opened from another one, or refreshed in a preview, needs the file. So
+ * does one whose hydration failed, which drops the server's markup:
+ * FrozenPage.svelte asks again for it.
  */
 export async function frozenMarkup(uid: string): Promise<FrozenArtifact> {
   if (browser && !("hydrated" in document.documentElement.dataset))

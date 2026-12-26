@@ -56,18 +56,20 @@ describe("the privacy page", () => {
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
-  it("has a value for every placeholder, once this site's policy is published", () => {
-    // The committed values and the committed flag: clearing one would publish
-    // "[client legal name]" to visitors (#6).
-    if (PRIVACY_POLICY_DRAFT) return;
-    const { container } = page({}, {
-      legalName: "",
-      contactEmail: "",
-      effectiveDate: "",
-      ...loadSiteConfig().privacy,
-    } as Record<string, string>);
-    expect(text(container)).not.toMatch(/\[[^\]]*\]/);
-  });
+  it.skipIf(PRIVACY_POLICY_DRAFT)(
+    "has a value for every placeholder, once this site's policy is published",
+    () => {
+      // The committed values and the committed flag: clearing one would publish
+      // "[client legal name]" to visitors (#6).
+      const { container } = page({}, {
+        legalName: "",
+        contactEmail: "",
+        effectiveDate: "",
+        ...loadSiteConfig().privacy,
+      } as Record<string, string>);
+      expect(text(container)).not.toMatch(/\[[^\]]*\]/);
+    },
+  );
 
   it("is marked DRAFT while legal review is outstanding", () => {
     const { getByTestId } = page();

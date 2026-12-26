@@ -5,9 +5,10 @@ import { FILM_BAND } from "./enhance";
  * visitor who presses play would start a second in and lose the soundtrack's
  * first second. The first `play` resets it to 0 while the playhead is still at
  * that still; the listener then removes itself, so later plays and the
- * visitor's own seeks are untouched. A play pressed before the film's metadata
- * has arrived reads 0, and the browser goes to 0:01 only once it has, so that
- * one waits for it (#16). Returns the cleanup that removes the listeners if the
+ * visitor's own seeks are untouched. A play pressed before the film has loaded
+ * reads 0, and the browser goes to 0:01 later, so that one waits for it (#16):
+ * by `loadedmetadata` in Chromium (measured), and by `loadeddata` in WebKit
+ * (read in its source, not run). Returns the cleanup that removes the listeners if the
  * page goes first.
  */
 export function startBandFilmAtZero(root: ParentNode = document): () => void {
@@ -19,12 +20,15 @@ export function startBandFilmAtZero(root: ParentNode = document): () => void {
     if (Math.abs(video.currentTime - 1) < 0.25) video.currentTime = 0;
   };
   const onFirstPlay = () => {
-    if (video.readyState >= HTMLMediaElement.HAVE_METADATA) rewind();
-    else video.addEventListener("loadedmetadata", rewind, { once: true });
+    rewind();
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    video.addEventListener("loadedmetadata", rewind, { once: true });
+    video.addEventListener("loadeddata", rewind, { once: true });
   };
   video.addEventListener("play", onFirstPlay, { once: true });
   return () => {
     video.removeEventListener("play", onFirstPlay);
     video.removeEventListener("loadedmetadata", rewind);
+    video.removeEventListener("loadeddata", rewind);
   };
 }

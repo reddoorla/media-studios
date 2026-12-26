@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { afterNavigate } from "$app/navigation";
+  import { afterNavigate, refreshAll } from "$app/navigation";
 
   import Modal from "$lib/components/Modal.svelte";
   import {
@@ -12,6 +12,7 @@
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
   import { holdSection } from "$lib/frozen-page/hold";
   import { startBandFilmAtZero } from "$lib/frozen-page/band-film";
+  import { SERVER_MARKUP } from "$lib/frozen-page/markup";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { styleTag, type SlotValue } from "$lib/frozen-page/substitute";
 
@@ -83,6 +84,15 @@
     // not focus a link on a click, so the native restore may have nothing.
     void tick().then(() => playLink?.focus());
   }
+
+  // When the server's HTML is not what Svelte wrote (a proxy that strips
+  // comments, an extension's own element), hydration gives up, clears the page
+  // and draws it again from the props, which hold only the placeholder. Load
+  // the page's data again: `data-hydrated` is set by now, so this time the
+  // template comes with it, and the route's `{#key}` starts this component over.
+  afterNavigate(() => {
+    if (template === SERVER_MARKUP && !document.getElementById("page-content")) void refreshAll();
+  });
 
   // Arm the scroll-reveal once the navigation has settled. On a client-side
   // move between pages this component mounts before the router scrolls the new

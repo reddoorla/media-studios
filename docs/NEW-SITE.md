@@ -33,7 +33,7 @@ Reddoor site is reviewed against, and what to do when the comp draws nothing.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/app.css` → `@theme`      | Brand palette and `--font-heading` / `--font-body`. The shipped values are a deliberately mismatched placeholder set, so a token you forgot to set is visible rather than silent. **`--color-secondary` is a TEXT token** — see "Fill-only brand colours" below. |
 | `src/lib/site-config.json`    | Nav items, `footer.owner` (the copyright holder — set this, not `footer.text`), and footer columns/socials. Ships empty (logo-only Nav, placeholder Footer). Swap the module for a Prismic `settings` loader behind the same exports if the client edits chrome. |
-| `sveltekit.config.js` → `csp` | Add every third-party host the design needs. The baseline allows Prismic, Vimeo, Turnstile and Google Fonts only — a font kit, YouTube embed, donation platform or analytics tag is blocked until listed. Self-hosted fonts need nothing.                        |
+| `sveltekit.config.js` → `csp` | Add every third-party host the design needs. This site allows Prismic, OpenFreeMap, Turnstile and Google Analytics only — a font kit, a Vimeo or YouTube embed, donation platform or analytics tag is blocked until listed. Self-hosted fonts need nothing.      |
 
 ### Fill-only brand colours
 
@@ -93,7 +93,7 @@ reads the site at build time: the CSP that `sveltekit.config.js` resolves to (so
 Comments do not count, and neither do tests, `src/routes/dev` or the privacy
 code itself. **Trim the CSP to what the site uses**: the starter admits Vimeo,
 so a fresh clone's page says some pages may show Vimeo video until
-`player.vimeo.com` is removed. The newsletter line does not name the provider:
+`player.vimeo.com` is removed, as it is here. The newsletter line does not name the provider:
 Mailchimp or a webhook is chosen on the site's central row, which the site's
 code cannot see.
 
