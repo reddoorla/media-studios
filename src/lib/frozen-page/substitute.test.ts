@@ -275,6 +275,69 @@ describe("substitute — live's image widths", () => {
   });
 });
 
+describe("substitute — the width of a crop", () => {
+  const urls = (tag: string, url: string, width: number, height: number) => {
+    const out = substitute(tag, new Map([["k", { url, width, height }]]));
+    return {
+      inline: /style="background-image:url\('([^']*)'\)"/.exec(out)![1]!.replaceAll("&amp;", "&"),
+      phone: /<style>.*url\('([^']*)'\)/.exec(out)?.[1],
+    };
+  };
+  const photo = "https://images.prismic.io/r/a.jpg?auto=format,compress";
+  const tag = '<div data-size="4950" style="background-image:url(⟦i:k⟧)">';
+  const cropped = (crop: string) =>
+    `<div data-size="4950" data-opt="crop:${crop}" style="background-image:url(⟦i:k⟧)">`;
+
+  it("never enlarges a crop of live's that is narrower than the cap (#12)", () => {
+    expect(urls(cropped("1000x600x0x0"), photo, 4950, 2599)).toEqual({
+      inline: `${photo}&rect=0,0,1000,600`,
+      phone: `${photo}&rect=0,0,1000,600&w=800`,
+    });
+    expect(urls(cropped("700x420x0x0"), photo, 4950, 2599)).toEqual({
+      inline: `${photo}&rect=0,0,700,420`,
+      phone: undefined,
+    });
+    // Counted in the photo the slot holds now: half as wide, half the crop.
+    expect(urls(cropped("1500x600x0x0"), photo, 2475, 1300)).toEqual({
+      inline: `${photo}&rect=0,0,750,300`,
+      phone: undefined,
+    });
+  });
+
+  it("caps a photo cropped in Prismic as it caps any other (#13)", () => {
+    // 3333 Empire's band, as Prismic publishes it.
+    const crop = (w: number, h: number) =>
+      `https://images.prismic.io/r/a.png?auto=format%2Ccompress&rect=0%2C0%2C${w}%2C${h}`;
+    const own = (w: number, h: number) => `${crop(w, h)}&w=${w}&h=${h}`;
+    expect(urls(tag, own(3300, 1548), 3300, 1548)).toEqual({
+      inline: `${crop(3300, 1548)}&w=1920`,
+      phone: `${crop(3300, 1548)}&w=800`,
+    });
+    expect(urls(tag, own(1645, 357), 1645, 357)).toEqual({
+      inline: own(1645, 357),
+      phone: `${crop(1645, 357)}&w=800`,
+    });
+    expect(urls(tag, own(253, 124), 253, 124)).toEqual({
+      inline: own(253, 124),
+      phone: undefined,
+    });
+  });
+
+  it("leaves a crop the editor also resized at the size they chose", () => {
+    for (const size of ["&w=1200&h=563", "&w=3300", "&w=3300&h=900"]) {
+      const url = `${photo}&rect=0,0,3300,1548${size}`;
+      expect(urls(tag, url, 3300, 1548), size).toEqual({ inline: url, phone: undefined });
+    }
+  });
+
+  it("reads the photo from the style attribute, not from a data-style", () => {
+    const html = '<div data-size="4950" data-style="background-image:url(⟦i:k⟧)">';
+    expect(substitute(html, new Map([["k", { url: photo, width: 4950 }]]))).not.toContain(
+      "data-rd-img",
+    );
+  });
+});
+
 describe("substitute — a phone's image width", () => {
   // Live's loader asks its CDN for `w:800` on a phone; an inline style cannot
   // pick by viewport, so each Prismic background also gets a rule that a phone

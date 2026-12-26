@@ -10,8 +10,6 @@ import { frozenArtifacts, type FrozenArtifact } from "./artifacts";
 
 export interface FrozenPageData {
   frozen: true;
-  template: string;
-  styleCss: string;
   slots: FrozenRenderSlot[];
   // SEO/head keys mirror `pageMeta()` (snake_case) — the root +layout.svelte
   // <Seo> reads `page.data.meta_title|meta_description|meta_image|meta_image_alt`,
@@ -23,14 +21,12 @@ export interface FrozenPageData {
   meta_image_alt?: string | undefined;
 }
 
-/** Compose a committed artifact + a Prismic `frozen_page` doc into the render
- * shape `<FrozenPage>` wants. Slots are decoded via the shared mapper; SEO meta
- * comes from the doc (same keys as `pageMeta`). */
-export function buildFrozenData(art: FrozenArtifact, doc: FrozenPageDoc): FrozenPageData {
+/** A Prismic `frozen_page` doc as page data. Slots are decoded via the shared
+ * mapper; SEO meta comes from the doc (same keys as `pageMeta`). The markup is
+ * not here: it would be serialised into the page a second time (markup.ts). */
+export function buildFrozenData(doc: FrozenPageDoc): FrozenPageData {
   return {
     frozen: true,
-    template: art.template,
-    styleCss: art.styleCss,
     slots: frozenSlotsFromDoc(doc.data.slots),
     title: doc.data.title ?? "",
     meta_title: doc.data.meta_title || undefined,
@@ -56,7 +52,6 @@ export async function resolveFrozen(
   // truthy INHERITED value and wrongly trigger a Prismic query on a non-frozen
   // repo. `Object.hasOwn` keeps the "no artifact → no query" invariant exact.
   if (!Object.hasOwn(artifacts, uid)) return null; // not a frozen site → fall through
-  const art = artifacts[uid]!;
   const doc = await getFrozenPageDoc(client, uid);
-  return doc ? buildFrozenData(art, doc) : null;
+  return doc ? buildFrozenData(doc) : null;
 }

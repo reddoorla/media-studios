@@ -911,3 +911,21 @@ Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22)
 **What stays.** `hold.ts` is kept as a guard, as on the FIT mirror, where the same test shows a real fault (`#locations` at 1280 and 900: 28 of 28 loads before, none after). It changes nothing for a visitor whose browser draws the map. One whose browser cannot is helped on some loads and not on others: `/#contact` can rest 134px high in a window 900px tall, and by the page's sizes more in a shorter one, up to 488px. Keeping the box at 600px would cure it, at the price of a tall empty box, and was not done.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe anchor landing).
+
+## 2026-12-26 — Eight small issues, and a page that no longer ships its markup twice (`claude/issue-cleanup-media-studios`)
+
+Part of the fleet's issue cleanup (workspace `briefs/2026-12-26-issue-cleanup/`): #6, #7, #8, #9, #11, #12, #13 and #16 in one PR, because `main` deploys and the operator merges it.
+
+**#9: the page data carried the template, and hydration never needed it.** The issue suggested importing the template in the browser by uid. That moves the bytes instead of dropping them, and puts a request between a visitor and a working page. Svelte keeps the server's markup for an `{@html}` block when it hydrates and never reads the value, so a first load now fetches nothing, and only a page opened from another one, or refreshed in a preview, fetches its template (`markup.ts`). `/` went from 209,872 to 124,505 bytes of HTML (34.3 to 22.6KB gzipped), `/3333-empire` from 86,107 to 52,154.
+
+**Belief corrected on contact.** "Never reads the value" is true of every value but one. The first version passed an empty string, all unit tests passed, and every frozen page on the production build went blank at hydration: Svelte takes `""` for a block with nothing in it, finds the server's markup and clears it as a mismatch. A comment is passed instead. The page heights in the browser check caught it (900px where live is 14,160).
+
+**#16** is fixed and was measured with the real film held back 2.5s: play pressed before the metadata starts at 0.00, where live starts at 1.00. `loadedmetadata` already reads 1.00 in Chromium, so one wait is enough.
+
+**#13 and #12 are one rule**: a width cap applies to the picture the url serves, which is its crop. A crop made in Prismic repeats its size as `w` and `h`; that is not a width anyone chose. `/3333-empire` sends a phone 300KB of images, 401 before.
+
+**#7:** the Vimeo hosts are out of the CSP, so `/privacy` no longer names Vimeo, and it names Prismic. The Vimeo components stay as the starter ships them; a page that used one here would need the hosts back. The policy's effective date was not changed; the lead has the question. **#8:** the hero film's poster was as unused as the band film's, so neither is uploaded. **#12's nits** are in too: a slider warms its photographs again when the screen crosses 800px.
+
+Found and not touched: `tests/interaction/axe-preload.spec.ts` fails on this site, in the untagged tier that runs only on request, because it loads a stylesheet from Google Fonts, which this site's CSP refuses. It failed before this change too.
+
+Nineteen unit mutations and two in the browser, all red. Usage: see ledger, session_013FT5PD3o5xXEmkCZ3AtLRL.

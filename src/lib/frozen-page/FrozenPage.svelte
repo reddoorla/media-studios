@@ -35,7 +35,8 @@
     styleCss,
     slots,
   }: {
-    /** Tokenized `<body>` inner HTML from the freeze (repo build artifact). */
+    /** Tokenized `<body>` inner HTML from the freeze (repo build artifact).
+     *  A placeholder while the first page hydrates (markup.ts). */
     template: string;
     /** Extracted `<style>` block + reveal-force override. */
     styleCss: string;
@@ -212,11 +213,16 @@
   });
 </script>
 
+<!-- Both blocks below are the server's markup while the first page hydrates,
+     when the props do not carry it (markup.ts): Svelte leaves it as it
+     is, and in development says so, which is ignored here. -->
 <svelte:head>
+  <!-- svelte-ignore hydration_html_changed -->
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze-emitted style block (build-time, no user input) -->
   {@html styleTag(styleCss + FROZEN_ENHANCE_CSS)}
 </svelte:head>
 
+<!-- svelte-ignore hydration_html_changed -->
 <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze template; tokens substituted for CMS content -->
 {@html html}
 

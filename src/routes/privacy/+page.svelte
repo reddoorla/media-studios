@@ -180,6 +180,12 @@
           address when the video loads, and its player may set cookies.
         </li>
       {/if}
+      {#if s.prismic}
+        <li data-testid="service-prismic">
+          Photos and videos on this site load from Prismic, the service that stores the site's
+          content, so your browser sends your IP address to Prismic when they load.
+        </li>
+      {/if}
       {#if s.netlify}
         <li data-testid="service-netlify">
           Netlify hosts this site and keeps the request records described above.

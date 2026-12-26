@@ -81,7 +81,7 @@ export const escapeAttr = (s: string): string =>
 // An opening tag whose style carries an image token: every image on the frozen
 // page is a CSS background on a `div`, so it has no `alt` to fill.
 const BG_TAG_RE =
-  /<([a-z][\w-]*)\b((?:[^>"]|"[^"]*")*?\bstyle="[^"]*url\(⟦i:([^⟧]+)⟧\)[^"]*")([^>]*)>/g;
+  /<([a-z][\w-]*)\b((?:[^>"]|"[^"]*")*?\sstyle="[^"]*url\(⟦i:([^⟧]+)⟧\)[^"]*")([^>]*)>/g;
 
 /**
  * Give each background image its alt text (LEDGER "[patch] alt text"). A slot
@@ -232,14 +232,41 @@ function sizesOf(template: string): Map<string, number> {
   return sizes;
 }
 
+const param = (url: string, name: string): string | undefined =>
+  new RegExp(`[?&]${name}=([^&]*)`).exec(url)?.[1];
+
+/**
+ * The width of the picture the url serves with no cap: its crop's, live's or
+ * the editor's, or else the whole image's; `undefined` when that is unknown.
+ * `null` when the editor asked for a width of their own. A crop made in Prismic
+ * names a `w` and `h` too, but they only repeat the size of its `rect`: that is
+ * a crop, not a width anyone chose (#13).
+ */
+function uncappedWidth(url: string, value: SlotValue | undefined): number | null | undefined {
+  const rect = param(url, "rect")?.split(/,|%2C/i).map(Number);
+  const w = param(url, "w");
+  if (w !== undefined && (Number(w) !== rect?.[2] || Number(param(url, "h")) !== rect[3]))
+    return null;
+  return rect?.[2] || value?.width;
+}
+
+/** The url at `width`, which replaces the `w` and `h` of a crop made in Prismic. */
+function atWidth(url: string, width: number): string {
+  const [path, query = ""] = url.split("?") as [string, string?];
+  const cropped = param(url, "w") !== undefined;
+  const kept = query.split("&").filter((p) => p && !(cropped && /^[wh]=/.test(p)));
+  return `${path}?${[...kept, `w=${width}`].join("&")}`;
+}
+
 /**
  * The url capped at live's width for that image, as Prismic's `w=<n>`. Live's
  * builder never sends a full original: it serves each photo resized, 1920 wide
  * at most and narrower on a phone. Prismic's CDN serves the original unless
  * asked, so 3100 Thornton's page sent its 4950-wide hero, 3.1MB, to a phone,
  * and Lighthouse mobile performance read 75 against live's 94 (P5, LCP 17s).
- * Left as it is on any other host, when the url already names a width (an
- * editor's crop in Prismic does), or when the image is no wider than the cap.
+ * Left as it is on any other host, when the editor named a width, or when the
+ * picture, after any crop, is no wider than the cap: a cap above the crop's own
+ * width would enlarge it (#12).
  */
 function withSize(
   url: string | undefined,
@@ -247,9 +274,9 @@ function withSize(
   size: number | undefined,
 ): string | undefined {
   if (!url || !size || !/^https:\/\/images\.prismic\.io\//.test(url)) return url;
-  if (/[?&]w=/.test(url)) return url;
-  if (value?.width && value.width <= size) return url;
-  return `${url}${url.includes("?") ? "&" : "?"}w=${size}`;
+  const width = uncappedWidth(url, value);
+  if (width === null || (width && width <= size)) return url;
+  return atWidth(url, size);
 }
 
 /**
@@ -263,7 +290,7 @@ export const PHONE_IMAGE_WIDTH = 800;
 /**
  * The url a phone takes instead, as Prismic's `w=800`, or nothing when the
  * inline url is already no wider: an image on another host, a width the
- * editor named, or an image (or its tag's `data-size`) no wider than 800.
+ * editor named, or a picture (or its tag's `data-size`) no wider than 800.
  * Takes the url after live's crop, so the phone frames it the same way.
  */
 function phoneUrl(
@@ -272,10 +299,11 @@ function phoneUrl(
   size: number | undefined,
 ): string | undefined {
   if (!url || !/^https:\/\/images\.prismic\.io\//.test(url)) return undefined;
-  if (/[?&]w=/.test(url)) return undefined;
-  const widest = Math.min(value?.width || Infinity, size || Infinity);
+  const width = uncappedWidth(url, value);
+  if (width === null) return undefined;
+  const widest = Math.min(width || Infinity, size || Infinity);
   if (widest === Infinity || widest <= PHONE_IMAGE_WIDTH) return undefined;
-  return `${url}${url.includes("?") ? "&" : "?"}w=${PHONE_IMAGE_WIDTH}`;
+  return atWidth(url, PHONE_IMAGE_WIDTH);
 }
 
 /**

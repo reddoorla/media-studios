@@ -171,10 +171,17 @@ describe("filmPlan", () => {
     filename,
   }));
 
-  it("uploads nothing on a second run, when the library holds both films and posters", () => {
+  it("uploads nothing on a second run, when the library holds both films", () => {
     const { found, uploads } = filmPlan(library, "/films");
     expect(uploads).toEqual([]);
     expect(found.get(HERO_FILM)?.id).toBe(`id-${HERO_FILM}`);
+  });
+
+  it("uploads both films and nothing else to an empty library: no page shows a poster (#8)", () => {
+    expect(filmPlan([], "/films").uploads.map((u: { file: string }) => u.file)).toEqual([
+      FILM,
+      HERO_FILM,
+    ]);
   });
 
   it("uploads the hero's film from the film directory when the library lacks it", () => {

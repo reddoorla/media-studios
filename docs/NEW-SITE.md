@@ -87,6 +87,7 @@ reads the site at build time: the CSP that `sveltekit.config.js` resolves to (so
 | Google Analytics 4        | the code calls (not defines) `initAnalytics(`, calls `gtag("config"`, or loads `gtag/js` or `gtm.js`                                    |
 | Vimeo, YouTube            | `frame-src` (else `child-src`, else `default-src`) admits the player host, since CMS content can embed it; with no CSP, `src/` names it |
 | Google Fonts, Adobe Fonts | `src/` loads the font host and `style-src` (else `default-src`) admits it; with no CSP, `src/` alone                                    |
+| Prismic                   | `img-src` (else `default-src`) admits `images.prismic.io`; with no CSP, `src/` names it                                                 |
 | Netlify                   | the adapter is `@sveltejs/adapter-netlify`                                                                                              |
 
 Comments do not count, and neither do tests, `src/routes/dev` or the privacy
