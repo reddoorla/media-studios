@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { afterNavigate, refreshAll } from "$app/navigation";
+  import { afterNavigate } from "$app/navigation";
 
   import Modal from "$lib/components/Modal.svelte";
   import {
@@ -12,7 +12,7 @@
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
   import { holdSection } from "$lib/frozen-page/hold";
   import { startBandFilmAtZero } from "$lib/frozen-page/band-film";
-  import { SERVER_MARKUP } from "$lib/frozen-page/markup";
+  import { droppedMarkup, SERVER_MARKUP } from "$lib/frozen-page/markup";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { styleTag, type SlotValue } from "$lib/frozen-page/substitute";
 
@@ -55,7 +55,11 @@
       ]),
     ),
   );
-  const html = $derived(renderFrozen(template, values));
+  // The placeholder is read only when hydration failed and Svelte is drawing
+  // the page again: give it back the markup it has just cleared.
+  const html = $derived(
+    template === SERVER_MARKUP ? (droppedMarkup() ?? template) : renderFrozen(template, values),
+  );
 
   // The home hero's own film, opened over the page from its play glyph, as
   // live's script does (enhance.ts `linkPlayButton`): a full-screen white
@@ -84,15 +88,6 @@
     // not focus a link on a click, so the native restore may have nothing.
     void tick().then(() => playLink?.focus());
   }
-
-  // When the server's HTML is not what Svelte wrote (a proxy that strips
-  // comments, an extension's own element), hydration gives up, clears the page
-  // and draws it again from the props, which hold only the placeholder. Load
-  // the page's data again: `data-hydrated` is set by now, so this time the
-  // template comes with it, and the route's `{#key}` starts this component over.
-  afterNavigate(() => {
-    if (template === SERVER_MARKUP && !document.getElementById("page-content")) void refreshAll();
-  });
 
   // Arm the scroll-reveal once the navigation has settled. On a client-side
   // move between pages this component mounts before the router scrolls the new

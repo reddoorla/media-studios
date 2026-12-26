@@ -29,11 +29,11 @@ grep -rn "your-prismic-repo-name\|reddoor-wireframer\|<Site name>\|<Client>" \
 Before building any slice, read [design.md](design.md): the design rules every
 Reddoor site is reviewed against, and what to do when the comp draws nothing.
 
-| File                          | Change                                                                                                                                                                                                                                                           |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app.css` → `@theme`      | Brand palette and `--font-heading` / `--font-body`. The shipped values are a deliberately mismatched placeholder set, so a token you forgot to set is visible rather than silent. **`--color-secondary` is a TEXT token** — see "Fill-only brand colours" below. |
-| `src/lib/site-config.json`    | Nav items, `footer.owner` (the copyright holder — set this, not `footer.text`), and footer columns/socials. Ships empty (logo-only Nav, placeholder Footer). Swap the module for a Prismic `settings` loader behind the same exports if the client edits chrome. |
-| `sveltekit.config.js` → `csp` | Add every third-party host the design needs. This site allows Prismic, OpenFreeMap, Turnstile and Google Analytics only — a font kit, a Vimeo or YouTube embed, donation platform or analytics tag is blocked until listed. Self-hosted fonts need nothing.      |
+| File                          | Change                                                                                                                                                                                                                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app.css` → `@theme`      | Brand palette and `--font-heading` / `--font-body`. The shipped values are a deliberately mismatched placeholder set, so a token you forgot to set is visible rather than silent. **`--color-secondary` is a TEXT token** — see "Fill-only brand colours" below.                                  |
+| `src/lib/site-config.json`    | Nav items, `footer.owner` (the copyright holder — set this, not `footer.text`), and footer columns/socials. Ships empty (logo-only Nav, placeholder Footer). Swap the module for a Prismic `settings` loader behind the same exports if the client edits chrome.                                  |
+| `sveltekit.config.js` → `csp` | Add every third-party host the design needs. This site allows Prismic, OpenFreeMap, Turnstile and Google Analytics, plus one script the Prismic toolbar loads — a font kit, a Vimeo or YouTube embed, donation platform or analytics tag is blocked until listed. Self-hosted fonts need nothing. |
 
 ### Fill-only brand colours
 

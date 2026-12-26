@@ -76,12 +76,23 @@ test(
   "a page whose HTML was altered on the way still draws itself",
   { tag: "@smoke" },
   async ({ page }) => {
-    const bands = page.locator("#page-content > *");
+    const seen = async (path: string) => {
+      await page.goto(path, { waitUntil: "load" });
+      await expect(page.locator("html[data-hydrated]")).toBeAttached();
+      return page.locator("#page-content > *").count();
+    };
+    // Where a link straight to a band leaves that band on the screen.
+    const landing = () =>
+      page.locator("#page-block-6").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    // Nothing may be asked for to redraw it: a second request can fail too.
+    const asked: string[] = [];
+    await page.route("**/__data.json*", (route) => {
+      asked.push(route.request().url());
+      return route.abort();
+    });
     for (const path of ["/", "/3333-empire"]) {
-      await page.unrouteAll();
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      const whole = await bands.count();
-      expect(whole).toBeGreaterThan(0);
+      const whole = await seen(path);
+      expect(whole, path).toBeGreaterThan(0);
 
       // What a minifying proxy does: every comment gone, and with them the
       // markers hydration walks by. Svelte then clears the page and starts over.
@@ -89,18 +100,25 @@ test(
         (url) => url.pathname === path,
         async (route) => {
           const response = await route.fetch();
-          await route.fulfill({
-            response,
-            body: (await response.text()).replace(/<!--[\s\S]*?-->/g, ""),
-          });
+          const body = (await response.text()).replace(/<!--[\s\S]*?-->/g, "");
+          await route.fulfill({ response, body });
         },
       );
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      await expect(page.locator("html[data-hydrated]")).toBeAttached();
-      await expect(bands, path).toHaveCount(whole);
+      expect(await seen(path), path).toBe(whole);
       // And the page's scripts are bound to the redrawn markup: its bar pins.
       await page.evaluate(() => window.scrollTo(0, 400));
       await expect(page.locator('nav[data-type="sticky"]')).toHaveCSS("position", "fixed");
     }
+    expect(asked).toEqual([]);
+
+    // `/` is still altered here. The band must land where it does untouched.
+    await page.goto("about:blank");
+    await seen("/#page-block-6");
+    const altered = await landing();
+    await page.unrouteAll();
+    await page.goto("about:blank");
+    await seen("/#page-block-6");
+    await expect.poll(landing).toBe(altered);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   },
 );

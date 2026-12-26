@@ -8,7 +8,7 @@ vi.mock("$app/env", () => ({
 }));
 
 import { frozenArtifacts } from "./artifacts";
-import { frozenMarkup, SERVER_MARKUP } from "./markup";
+import { droppedMarkup, frozenMarkup, SERVER_MARKUP } from "./markup";
 
 beforeEach(() => {
   env.browser = true;
@@ -28,6 +28,18 @@ describe("frozenMarkup", () => {
 
   it("fetches nothing while the first page hydrates: its markup is already there", async () => {
     expect(await frozenMarkup("home")).toEqual({ template: SERVER_MARKUP, styleCss: "" });
+  });
+
+  it("hands back the server's markup only once hydration has dropped it", async () => {
+    document.body.innerHTML = `<div><div class="frozen-root"><p>Page</p></div></div>`;
+    await frozenMarkup("home");
+    expect(droppedMarkup()).toBeNull();
+    document.body.textContent = "";
+    expect(droppedMarkup()).toBe(`<div class="frozen-root"><p>Page</p></div>`);
+    // The next page opened has its own.
+    document.documentElement.dataset.hydrated = "";
+    await frozenMarkup("3333-empire");
+    expect(droppedMarkup()).toBeNull();
   });
 
   it("gives a page opened from another one its markup", async () => {
