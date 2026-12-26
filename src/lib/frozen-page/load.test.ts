@@ -32,11 +32,11 @@ const doc: FrozenPageDoc = {
 };
 
 describe("buildFrozenData", () => {
-  it("composes artifact + doc into the <FrozenPage> render shape", () => {
-    const d = buildFrozenData(art, doc);
+  it("turns the doc into page data, without the markup", () => {
+    const d = buildFrozenData(doc);
     expect(d.frozen).toBe(true);
-    expect(d.template).toBe(art.template);
-    expect(d.styleCss).toBe(art.styleCss);
+    expect(d).not.toHaveProperty("template");
+    expect(d).not.toHaveProperty("styleCss");
     expect(d.title).toBe("The Pointe");
     // snake_case keys — the shape the layout <Seo> reads (matches pageMeta()).
     expect(d.meta_title).toBe("The Pointe | Home");

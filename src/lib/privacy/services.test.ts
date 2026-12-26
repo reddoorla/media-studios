@@ -267,6 +267,20 @@ describe("openFreeMap", () => {
   });
 });
 
+describe("prismic", () => {
+  const IMG = { "img-src": ["self", "https://*.prismic.io"] };
+
+  it("is listed when the CSP admits its image host, since documents name the files", () => {
+    expect(derive([], IMG).prismic).toBe(true);
+  });
+
+  it("is not listed when no image may load from it", () => {
+    expect(
+      derive([], { "img-src": ["self"], "connect-src": ["https://*.prismic.io"] }).prismic,
+    ).toBe(false);
+  });
+});
+
 describe("withRuntime", () => {
   const base = derive([]) as BuildServices;
 

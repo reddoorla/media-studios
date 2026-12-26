@@ -46,7 +46,7 @@ describe("substitute", () => {
 
 describe("styleTag", () => {
   it("wraps css in a style element", () => {
-    expect(styleTag(".x{color:red}")).toBe("<style>.x{color:red}</style>");
+    expect(styleTag(".x{color:red}")).toBe("<style data-rd-page>.x{color:red}</style>");
   });
 
   describe("alt text on background images", () => {
@@ -267,11 +267,74 @@ describe("substitute — live's image widths", () => {
       );
       const out = substitute(template, values);
       // The inline urls: a phone's rules follow the markup in their own <style>.
-      const inline = out.slice(0, out.lastIndexOf("<style>"));
+      const inline = out.slice(0, out.lastIndexOf("<style"));
       const urls = [...inline.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]!);
       expect(urls.length, uid).toBe(keys.length);
       for (const u of urls) expect(u, uid).toMatch(/[?&]amp;w=\d+$|[?]w=\d+$/);
     }
+  });
+});
+
+describe("substitute — the width of a crop", () => {
+  const urls = (tag: string, url: string, width: number, height: number) => {
+    const out = substitute(tag, new Map([["k", { url, width, height }]]));
+    return {
+      inline: /style="background-image:url\('([^']*)'\)"/.exec(out)![1]!.replaceAll("&amp;", "&"),
+      phone: /<style data-rd-phone>.*url\('([^']*)'\)/.exec(out)?.[1],
+    };
+  };
+  const photo = "https://images.prismic.io/r/a.jpg?auto=format,compress";
+  const tag = '<div data-size="4950" style="background-image:url(⟦i:k⟧)">';
+  const cropped = (crop: string) =>
+    `<div data-size="4950" data-opt="crop:${crop}" style="background-image:url(⟦i:k⟧)">`;
+
+  it("never enlarges a crop of live's that is narrower than the cap (#12)", () => {
+    expect(urls(cropped("1000x600x0x0"), photo, 4950, 2599)).toEqual({
+      inline: `${photo}&rect=0,0,1000,600`,
+      phone: `${photo}&rect=0,0,1000,600&w=800`,
+    });
+    expect(urls(cropped("700x420x0x0"), photo, 4950, 2599)).toEqual({
+      inline: `${photo}&rect=0,0,700,420`,
+      phone: undefined,
+    });
+    // Counted in the photo the slot holds now: half as wide, half the crop.
+    expect(urls(cropped("1500x600x0x0"), photo, 2475, 1300)).toEqual({
+      inline: `${photo}&rect=0,0,750,300`,
+      phone: undefined,
+    });
+  });
+
+  it("caps a photo cropped in Prismic as it caps any other (#13)", () => {
+    // 3333 Empire's band, as Prismic publishes it.
+    const crop = (w: number, h: number) =>
+      `https://images.prismic.io/r/a.png?auto=format%2Ccompress&rect=0%2C0%2C${w}%2C${h}`;
+    const own = (w: number, h: number) => `${crop(w, h)}&w=${w}&h=${h}`;
+    expect(urls(tag, own(3300, 1548), 3300, 1548)).toEqual({
+      inline: `${crop(3300, 1548)}&w=1920`,
+      phone: `${crop(3300, 1548)}&w=800`,
+    });
+    expect(urls(tag, own(1645, 357), 1645, 357)).toEqual({
+      inline: own(1645, 357),
+      phone: `${crop(1645, 357)}&w=800`,
+    });
+    expect(urls(tag, own(253, 124), 253, 124)).toEqual({
+      inline: own(253, 124),
+      phone: undefined,
+    });
+  });
+
+  it("leaves a crop the editor also resized at the size they chose", () => {
+    for (const size of ["&w=1200&h=563", "&w=3300", "&w=3300&h=900"]) {
+      const url = `${photo}&rect=0,0,3300,1548${size}`;
+      expect(urls(tag, url, 3300, 1548), size).toEqual({ inline: url, phone: undefined });
+    }
+  });
+
+  it("reads the photo from the style attribute, not from a data-style", () => {
+    const html = '<div data-size="4950" data-style="background-image:url(⟦i:k⟧)">';
+    expect(substitute(html, new Map([["k", { url: photo, width: 4950 }]]))).not.toContain(
+      "data-rd-img",
+    );
   });
 });
 
@@ -284,7 +347,7 @@ describe("substitute — a phone's image width", () => {
   const render = (url: string, width?: number, html = tag, height = width && width / 2) =>
     substitute(html, new Map([["k", { url, width, height }]]));
   const phoneRules = (html: string) =>
-    /<style>@media \(max-width:800px\)\{(.*)\}<\/style>$/.exec(html)?.[1] ?? "";
+    /<style data-rd-phone>@media \(max-width:800px\)\{(.*)\}<\/style>$/.exec(html)?.[1] ?? "";
 
   it("gives a phone the photo 800 wide, behind the 800px media query, over the inline style", () => {
     const out = render("https://images.prismic.io/r/h.jpg?auto=format,compress", 4950);
@@ -332,7 +395,7 @@ describe("substitute — a phone's image width", () => {
       render("javascript:alert(1)", 5000),
     ]) {
       expect(out).not.toContain("data-rd-img");
-      expect(out).not.toContain("<style>");
+      expect(out).not.toContain("<style");
     }
   });
 
@@ -350,7 +413,7 @@ describe("substitute — a phone's image width", () => {
     expect(phoneRules(out)).toMatch(
       /^\[data-rd-img="0"\]\{background-image:url\('[^'"()<>\\\s]+'\)!important\}$/,
     );
-    expect(out.match(/<\/?style>/g)).toEqual(["<style>", "</style>"]);
+    expect(out.match(/<\/?style\b/g)).toEqual(["<style", "</style"]);
   });
 
   it("marks each phone-sized photo on every page once, with exactly one rule each", () => {
@@ -363,7 +426,7 @@ describe("substitute — a phone's image width", () => {
         ]),
       );
       const out = renderFrozen(template, values);
-      const markup = out.slice(0, out.lastIndexOf("<style>"));
+      const markup = out.slice(0, out.lastIndexOf("<style"));
       const marks = [...markup.matchAll(/ data-rd-img="(\d+)"/g)].map((m) => m[1]);
       const rules = [...phoneRules(out).matchAll(/\[data-rd-img="(\d+)"\]/g)].map((m) => m[1]);
       expect(marks.length, uid).toBeGreaterThan(0);

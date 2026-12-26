@@ -34,13 +34,17 @@
     template,
     styleCss,
     slots,
+    drawn = false,
   }: {
-    /** Tokenized `<body>` inner HTML from the freeze (repo build artifact). */
+    /** Tokenized `<body>` inner HTML from the freeze (repo build artifact),
+     *  or the server's finished markup when `drawn`. */
     template: string;
     /** Extracted `<style>` block + reveal-force override. */
     styleCss: string;
     /** Content slots: image → resolved url, text → HTML-safe string. */
     slots: FrozenSlot[];
+    /** Both are the server's finished page: nothing to fill in or add (markup.ts). */
+    drawn?: boolean;
   } = $props();
 
   const values = $derived(
@@ -53,7 +57,7 @@
       ]),
     ),
   );
-  const html = $derived(renderFrozen(template, values));
+  const html = $derived(drawn ? template : renderFrozen(template, values));
 
   // The home hero's own film, opened over the page from its play glyph, as
   // live's script does (enhance.ts `linkPlayButton`): a full-screen white
@@ -212,11 +216,16 @@
   });
 </script>
 
+<!-- On the first page both blocks' values were read back out of the document
+     (markup.ts), and the browser may write the same markup differently. Svelte
+     keeps what is there, and in development says so, which is ignored here. -->
 <svelte:head>
+  <!-- svelte-ignore hydration_html_changed -->
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze-emitted style block (build-time, no user input) -->
-  {@html styleTag(styleCss + FROZEN_ENHANCE_CSS)}
+  {@html styleTag(drawn ? styleCss : styleCss + FROZEN_ENHANCE_CSS)}
 </svelte:head>
 
+<!-- svelte-ignore hydration_html_changed -->
 <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze template; tokens substituted for CMS content -->
 {@html html}
 

@@ -65,18 +65,19 @@ export const TITLES = {
 };
 
 export const FILM = "media-studios-film-720.mp4";
-export const FILM_POSTER = "media-studios-film-poster.jpg";
 /** The live film's file: a `<video src>` slot, so it takes a media URL. */
 export const FILM_SOURCE = "cb588e7c-da36-483d-b630-1143bed8ea3d.mp4";
 
 /** The home hero's own film, which live opens in an overlay from its play glyph. */
 export const HERO_FILM = "media-studios-hero-film-720.mp4";
-export const HERO_FILM_POSTER = "media-studios-hero-film-poster.jpg";
 /** Its slot on `home`: no template token names it (live's markup holds no
  *  video there), so it follows the template's slots. enhance.ts reads it. */
 export const HERO_FILM_SLOT = "rd.hero-film";
-/** The re-encoded files, found in the library by file name on a later run. */
-export const FILM_FILES = [FILM, FILM_POSTER, HERO_FILM, HERO_FILM_POSTER];
+/** The re-encoded files, found in the library by file name on a later run. The
+ *  posters `reddoor-maint video` writes beside them are not uploaded: no page
+ *  shows one (the band film rests on its own frame, enhance.ts `filmStill`,
+ *  and the hero film plays as it opens). */
+export const FILM_FILES = [FILM, HERO_FILM];
 
 const ORIGINALS = "dv4tl7yyk1zlp.cloudfront.net";
 const MEDIA_FILE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.\w+/;
@@ -279,7 +280,7 @@ export function heroFilmSlot(heroFilm) {
 }
 
 /**
- * The re-encoded films and posters: each one the library already holds, by
+ * The re-encoded films: each one the library already holds, by
  * file name, and an upload for each it does not, from `filmDir`. Without
  * `filmDir` a missing one stops the run.
  * @param {Asset[]} existing

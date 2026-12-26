@@ -41,12 +41,14 @@ describe("the building pages' route", () => {
     expect((await entries()).map((e) => e.uid).sort()).toEqual([...BUILDINGS].sort());
   });
 
-  it.each(BUILDINGS)("serves /%s from its frozen template and its document", async (uid) => {
+  it.each(BUILDINGS)("serves /%s from its document", async (uid) => {
     prismic.getByUID.mockReset();
     prismic.getByUID.mockResolvedValue(doc(uid));
     const data = await run(uid);
     expect(data.frozen).toBe(true);
-    expect(data.template).toContain('id="page-content"');
+    // The markup comes from the universal load (markup.ts), never in this
+    // data, which the page would carry a second time as script (#9).
+    expect(JSON.stringify(data)).not.toContain("page-content");
     expect(prismic.getByUID).toHaveBeenCalledWith("frozen_page", uid);
   });
 
