@@ -8,13 +8,17 @@ vi.mock("$app/env", () => ({
 }));
 
 import { frozenArtifacts } from "./artifacts";
-import { droppedMarkup, frozenMarkup, SERVER_MARKUP } from "./markup";
+import { FROZEN_ENHANCE_CSS, renderFrozen } from "./enhance";
+import { frozenMarkup } from "./markup";
+import { styleTag } from "./substitute";
 
 beforeEach(() => {
   env.browser = true;
 });
 afterEach(() => {
   delete document.documentElement.dataset.hydrated;
+  document.head.innerHTML = "";
+  document.body.innerHTML = "";
 });
 
 describe("frozenMarkup", () => {
@@ -26,20 +30,29 @@ describe("frozenMarkup", () => {
     }
   });
 
-  it("fetches nothing while the first page hydrates: its markup is already there", async () => {
-    expect(await frozenMarkup("home")).toEqual({ template: SERVER_MARKUP, styleCss: "" });
+  it("reads the first page back out of the document, whole", async () => {
+    const { template } = frozenArtifacts["home"]!;
+    // Not the committed one: Vitest reads a .css file as empty.
+    const styleCss = ".rd-band{color:red}";
+    const key = /⟦i:([^⟧]+)⟧/.exec(template)![1]!;
+    const url = "https://images.prismic.io/x/a.jpg";
+    const drawn = renderFrozen(template, new Map([[key, { url, width: 4000, height: 3000 }]]));
+    document.head.innerHTML = `<style>a{}</style>${styleTag(styleCss + FROZEN_ENHANCE_CSS)}`;
+    document.body.innerHTML = `<div><b></b>${drawn}<i></i></div>`;
+
+    const read = await frozenMarkup("home");
+    expect(read.drawn).toBe(true);
+    expect(read.styleCss).toBe(styleCss);
+    // The phone's photos are chosen in a <style> beside the markup.
+    expect(read.template).toMatch(/@media \(max-width:800px\)/);
+    // As the browser writes it, which is how the server's own reads back.
+    const asServed = document.createElement("div");
+    asServed.innerHTML = drawn;
+    expect(read.template).toBe(asServed.innerHTML);
   });
 
-  it("hands back the server's markup only once hydration has dropped it", async () => {
-    document.body.innerHTML = `<div><div class="frozen-root"><p>Page</p></div></div>`;
-    await frozenMarkup("home");
-    expect(droppedMarkup()).toBeNull();
-    document.body.textContent = "";
-    expect(droppedMarkup()).toBe(`<div class="frozen-root"><p>Page</p></div>`);
-    // The next page opened has its own.
-    document.documentElement.dataset.hydrated = "";
-    await frozenMarkup("3333-empire");
-    expect(droppedMarkup()).toBeNull();
+  it("fetches the files when the document does not hold the page", async () => {
+    expect(await frozenMarkup("home")).toEqual(frozenArtifacts["home"]);
   });
 
   it("gives a page opened from another one its markup", async () => {

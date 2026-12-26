@@ -13,5 +13,10 @@
      Its slots, not all of `data`: only the page's own load makes those anew,
      and it brings the markup with them (markup.ts). -->
 {#key data.slots}
-  <FrozenPage template={data.template} styleCss={data.styleCss} slots={data.slots} />
+  <FrozenPage
+    template={data.template}
+    styleCss={data.styleCss}
+    slots={data.slots}
+    drawn={data.drawn}
+  />
 {/key}

@@ -267,7 +267,7 @@ describe("substitute — live's image widths", () => {
       );
       const out = substitute(template, values);
       // The inline urls: a phone's rules follow the markup in their own <style>.
-      const inline = out.slice(0, out.lastIndexOf("<style>"));
+      const inline = out.slice(0, out.lastIndexOf("<style"));
       const urls = [...inline.matchAll(/url\('([^']+)'\)/g)].map((m) => m[1]!);
       expect(urls.length, uid).toBe(keys.length);
       for (const u of urls) expect(u, uid).toMatch(/[?&]amp;w=\d+$|[?]w=\d+$/);
@@ -280,7 +280,7 @@ describe("substitute — the width of a crop", () => {
     const out = substitute(tag, new Map([["k", { url, width, height }]]));
     return {
       inline: /style="background-image:url\('([^']*)'\)"/.exec(out)![1]!.replaceAll("&amp;", "&"),
-      phone: /<style>.*url\('([^']*)'\)/.exec(out)?.[1],
+      phone: /<style data-rd-phone>.*url\('([^']*)'\)/.exec(out)?.[1],
     };
   };
   const photo = "https://images.prismic.io/r/a.jpg?auto=format,compress";
@@ -347,7 +347,7 @@ describe("substitute — a phone's image width", () => {
   const render = (url: string, width?: number, html = tag, height = width && width / 2) =>
     substitute(html, new Map([["k", { url, width, height }]]));
   const phoneRules = (html: string) =>
-    /<style>@media \(max-width:800px\)\{(.*)\}<\/style>$/.exec(html)?.[1] ?? "";
+    /<style data-rd-phone>@media \(max-width:800px\)\{(.*)\}<\/style>$/.exec(html)?.[1] ?? "";
 
   it("gives a phone the photo 800 wide, behind the 800px media query, over the inline style", () => {
     const out = render("https://images.prismic.io/r/h.jpg?auto=format,compress", 4950);
@@ -395,7 +395,7 @@ describe("substitute — a phone's image width", () => {
       render("javascript:alert(1)", 5000),
     ]) {
       expect(out).not.toContain("data-rd-img");
-      expect(out).not.toContain("<style>");
+      expect(out).not.toContain("<style");
     }
   });
 
@@ -413,7 +413,7 @@ describe("substitute — a phone's image width", () => {
     expect(phoneRules(out)).toMatch(
       /^\[data-rd-img="0"\]\{background-image:url\('[^'"()<>\\\s]+'\)!important\}$/,
     );
-    expect(out.match(/<\/?style>/g)).toEqual(["<style>", "</style>"]);
+    expect(out.match(/<\/?style\b/g)).toEqual(["<style", "</style"]);
   });
 
   it("marks each phone-sized photo on every page once, with exactly one rule each", () => {
@@ -426,7 +426,7 @@ describe("substitute — a phone's image width", () => {
         ]),
       );
       const out = renderFrozen(template, values);
-      const markup = out.slice(0, out.lastIndexOf("<style>"));
+      const markup = out.slice(0, out.lastIndexOf("<style"));
       const marks = [...markup.matchAll(/ data-rd-img="(\d+)"/g)].map((m) => m[1]);
       const rules = [...phoneRules(out).matchAll(/\[data-rd-img="(\d+)"\]/g)].map((m) => m[1]);
       expect(marks.length, uid).toBeGreaterThan(0);

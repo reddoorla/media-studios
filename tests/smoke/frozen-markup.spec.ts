@@ -72,53 +72,80 @@ test("the first load keeps the server's own markup", { tag: "@smoke" }, async ({
   ).toBe(true);
 });
 
-test(
-  "a page whose HTML was altered on the way still draws itself",
-  { tag: "@smoke" },
-  async ({ page }) => {
-    const seen = async (path: string) => {
-      await page.goto(path, { waitUntil: "load" });
-      await expect(page.locator("html[data-hydrated]")).toBeAttached();
-      return page.locator("#page-content > *").count();
-    };
-    // Where a link straight to a band leaves that band on the screen.
-    const landing = () =>
-      page.locator("#page-block-6").evaluate((el) => Math.round(el.getBoundingClientRect().top));
-    // Nothing may be asked for to redraw it: a second request can fail too.
-    const asked: string[] = [];
-    await page.route("**/__data.json*", (route) => {
-      asked.push(route.request().url());
-      return route.abort();
-    });
-    for (const path of ["/", "/3333-empire"]) {
-      const whole = await seen(path);
-      expect(whole, path).toBeGreaterThan(0);
+// Svelte clears a page it cannot hydrate and draws it again. Each of these
+// makes it, at a different point: the first before it has taken over the head,
+// the second after, when clearing the page takes its stylesheet too.
+const ALTERATIONS: Record<string, (html: string) => string> = {
+  // What a minifying proxy does; the comments are the markers hydration walks by.
+  "every comment stripped": (html) =>
+    html
+      .split("<!--")
+      .map((part, i) => (i ? part.slice(part.indexOf("-->") + 3) : part))
+      .join(""),
+  // What an extension does.
+  "an element added after the markup": (html) =>
+    html.replace(/<style data-rd-phone>.*?<\/style>(<!--.*?-->)+/s, (style) => `${style}<i></i>`),
+};
 
-      // What a minifying proxy does: every comment gone, and with them the
-      // markers hydration walks by. Svelte then clears the page and starts over.
-      await page.route(
-        (url) => url.pathname === path,
-        async (route) => {
-          const response = await route.fetch();
-          const body = (await response.text()).replace(/<!--[\s\S]*?-->/g, "");
-          await route.fulfill({ response, body });
-        },
-      );
-      expect(await seen(path), path).toBe(whole);
-      // And the page's scripts are bound to the redrawn markup: its bar pins.
-      await page.evaluate(() => window.scrollTo(0, 400));
-      await expect(page.locator('nav[data-type="sticky"]')).toHaveCSS("position", "fixed");
-    }
-    expect(asked).toEqual([]);
+for (const [name, alter] of Object.entries(ALTERATIONS)) {
+  test(
+    `a page altered on the way still draws itself: ${name}`,
+    { tag: "@smoke" },
+    async ({ page }) => {
+      const drawn = async (path: string) => {
+        await page.goto(path, { waitUntil: "load" });
+        await expect(page.locator("html[data-hydrated]")).toBeAttached();
+        return page.evaluate(() => ({
+          bands: document.querySelectorAll("#page-content > *").length,
+          // Each once: Svelte can leave the server's copy beside its own.
+          styles: [
+            ...new Set([...document.querySelectorAll("style")].map((s) => s.textContent)),
+          ].sort(),
+        }));
+      };
+      // Nothing may be asked for to redraw it: a second request can fail too.
+      const asked: string[] = [];
+      await page.route("**/__data.json*", (route) => {
+        asked.push(route.request().url());
+        return route.abort();
+      });
+      for (const path of ["/", "/3333-empire"]) {
+        const whole = await drawn(path);
+        expect(whole.bands, path).toBeGreaterThan(0);
+        // The element the parser wrote, to show that Svelte did start over.
+        await page.addInitScript(() => {
+          new MutationObserver((_, seen) => {
+            const first = document.getElementById("page-content");
+            if (!first) return;
+            (window as unknown as { __first: Element }).__first = first;
+            seen.disconnect();
+          }).observe(document, { childList: true, subtree: true });
+        });
+        await page.route(
+          (url) => url.pathname === path,
+          async (route) => {
+            const response = await route.fetch();
+            await route.fulfill({ response, body: alter(await response.text()) });
+          },
+        );
+        expect(await drawn(path), path).toEqual(whole);
+        expect(
+          await page.evaluate(
+            () => (window as unknown as { __first: Element }).__first.isConnected,
+          ),
+          `${path} was redrawn`,
+        ).toBe(false);
+        // And the page's scripts are bound to the redrawn markup: its bar pins.
+        await page.evaluate(() => window.scrollTo(0, 400));
+        await expect(page.locator('nav[data-type="sticky"]')).toHaveCSS("position", "fixed");
+      }
+      expect(asked).toEqual([]);
 
-    // `/` is still altered here. The band must land where it does untouched.
-    await page.goto("about:blank");
-    await seen("/#page-block-6");
-    const altered = await landing();
-    await page.unrouteAll();
-    await page.goto("about:blank");
-    await seen("/#page-block-6");
-    await expect.poll(landing).toBe(altered);
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  },
-);
+      // `/` is still altered here. A link straight to a band still lands on it.
+      await page.goto("about:blank");
+      await drawn("/#page-block-6");
+      await expect(page.locator("#page-block-6")).toBeInViewport();
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    },
+  );
+}

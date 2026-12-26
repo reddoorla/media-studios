@@ -340,7 +340,7 @@ export function substitute(template: string, values: Map<string, SlotValue>): st
     return `${tag.slice(0, -1)} data-rd-img="${n}">`;
   });
   const phoneStyle = phoneRules.length
-    ? `<style>@media (max-width:${PHONE_IMAGE_WIDTH}px){${phoneRules.join("")}}</style>`
+    ? `<style data-rd-phone>@media (max-width:${PHONE_IMAGE_WIDTH}px){${phoneRules.join("")}}</style>`
     : "";
   return (
     annotateAlts(marked, values)

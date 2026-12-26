@@ -1,6 +1,7 @@
 import { browser } from "$app/env";
 
 import type { FrozenArtifact } from "./artifacts";
+import { FROZEN_ENHANCE_CSS } from "./enhance";
 
 // A frozen page's markup, fetched by uid as a file of its own. It used to
 // travel in the page's data, so every page shipped its template twice: as
@@ -16,43 +17,46 @@ const styles = import.meta.glob("./frozen/*.style.css", {
   import: "default",
 }) as Record<string, () => Promise<string>>;
 
-/**
- * What the template is while the first page hydrates: a comment, never drawn.
- * Not an empty string, which Svelte takes for a block with nothing in it: it
- * then finds the server's markup, calls it a mismatch and clears the page.
- */
-export const SERVER_MARKUP = "<!-- the server's markup -->";
-
-/** The server's markup, held while the first page hydrates. */
-let serverRoot: Element | null = null;
+/** The markup, and whether the slots are already filled in. */
+export interface FrozenMarkup extends FrozenArtifact {
+  drawn?: boolean;
+}
 
 /**
- * The server's markup if hydration threw it away, else null.
+ * The first page's markup and stylesheet as the server wrote them, read out of
+ * the document before anything has touched it.
  *
- * When the HTML is not what the server wrote (a proxy strips comments, an
- * extension adds an element), Svelte clears the page and draws it again from
- * the props, which hold only the placeholder. The element it cleared is still
- * whole, so the page is redrawn from that, at once and with nothing to fetch.
- * Its stylesheet is in the head, which Svelte does not clear.
+ * Svelte keeps an `{@html}` block's server markup without reading its value,
+ * so any stand-in would do while hydration works. When the HTML was altered on
+ * the way (a proxy strips comments, an extension adds an element) it clears
+ * the page and draws it again from the props, so they must hold the real page.
  */
-export const droppedMarkup = () =>
-  serverRoot && !serverRoot.isConnected ? serverRoot.outerHTML : null;
+function fromDocument(): FrozenMarkup | null {
+  const root = document.querySelector(".frozen-root");
+  const css = [...document.querySelectorAll("style")]
+    .map((style) => style.textContent)
+    .find((text) => text.endsWith(FROZEN_ENHANCE_CSS));
+  if (!root || css === undefined) return null;
+  const phone = document.querySelector("style[data-rd-phone]");
+  return {
+    template: root.outerHTML + (phone?.outerHTML ?? ""),
+    styleCss: css.slice(0, -FROZEN_ENHANCE_CSS.length),
+    drawn: true,
+  };
+}
 
 /**
- * The committed template and stylesheet for `uid`, for a universal `load`.
+ * The template and stylesheet for `uid`, for a universal `load`.
  *
- * Neither while the first page hydrates: the server has already written the
- * markup, and Svelte keeps an `{@html}` block's server markup without reading
- * its value (FrozenPage.svelte), so the file would be fetched to be thrown
- * away. The root layout marks the page `data-hydrated` once that is over; a
- * page opened from another one, or refreshed in a preview, needs the file.
+ * On the first page the browser already has both, so nothing is fetched. The
+ * root layout marks the page `data-hydrated` once that is over; a page opened
+ * from another one, or refreshed in a preview, fetches the committed files.
  */
-export async function frozenMarkup(uid: string): Promise<FrozenArtifact> {
+export async function frozenMarkup(uid: string): Promise<FrozenMarkup> {
   if (browser && !("hydrated" in document.documentElement.dataset)) {
-    serverRoot = document.querySelector(".frozen-root");
-    return { template: SERVER_MARKUP, styleCss: "" };
+    const drawn = fromDocument();
+    if (drawn) return drawn;
   }
-  serverRoot = null;
   const [template = "", styleCss = ""] = await Promise.all([
     htmls[`./frozen/${uid}.html`]?.(),
     styles[`./frozen/${uid}.style.css`]?.(),

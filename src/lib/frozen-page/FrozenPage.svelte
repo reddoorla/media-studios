@@ -12,7 +12,6 @@
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
   import { holdSection } from "$lib/frozen-page/hold";
   import { startBandFilmAtZero } from "$lib/frozen-page/band-film";
-  import { droppedMarkup, SERVER_MARKUP } from "$lib/frozen-page/markup";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { styleTag, type SlotValue } from "$lib/frozen-page/substitute";
 
@@ -35,14 +34,17 @@
     template,
     styleCss,
     slots,
+    drawn = false,
   }: {
-    /** Tokenized `<body>` inner HTML from the freeze (repo build artifact).
-     *  A placeholder while the first page hydrates (markup.ts). */
+    /** Tokenized `<body>` inner HTML from the freeze (repo build artifact),
+     *  or the server's finished markup when `drawn`. */
     template: string;
     /** Extracted `<style>` block + reveal-force override. */
     styleCss: string;
     /** Content slots: image → resolved url, text → HTML-safe string. */
     slots: FrozenSlot[];
+    /** The template's slots are already filled in (markup.ts). */
+    drawn?: boolean;
   } = $props();
 
   const values = $derived(
@@ -55,11 +57,7 @@
       ]),
     ),
   );
-  // The placeholder is read only when hydration failed and Svelte is drawing
-  // the page again: give it back the markup it has just cleared.
-  const html = $derived(
-    template === SERVER_MARKUP ? (droppedMarkup() ?? template) : renderFrozen(template, values),
-  );
+  const html = $derived(drawn ? template : renderFrozen(template, values));
 
   // The home hero's own film, opened over the page from its play glyph, as
   // live's script does (enhance.ts `linkPlayButton`): a full-screen white
@@ -218,9 +216,9 @@
   });
 </script>
 
-<!-- Both blocks below are the server's markup while the first page hydrates,
-     when the props do not carry it (markup.ts): Svelte leaves it as it
-     is, and in development says so, which is ignored here. -->
+<!-- On the first page both blocks' values were read back out of the document
+     (markup.ts), and the browser may write the same markup differently. Svelte
+     keeps what is there, and in development says so, which is ignored here. -->
 <svelte:head>
   <!-- svelte-ignore hydration_html_changed -->
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze-emitted style block (build-time, no user input) -->
