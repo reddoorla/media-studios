@@ -1,7 +1,6 @@
 import { browser } from "$app/env";
 
 import type { FrozenArtifact } from "./artifacts";
-import { FROZEN_ENHANCE_CSS } from "./enhance";
 
 // A frozen page's markup, fetched by uid as a file of its own. It used to
 // travel in the page's data, so every page shipped its template twice: as
@@ -17,7 +16,8 @@ const styles = import.meta.glob("./frozen/*.style.css", {
   import: "default",
 }) as Record<string, () => Promise<string>>;
 
-/** The markup, and whether the slots are already filled in. */
+/** The markup and stylesheet; `drawn` when both are finished, with the slots
+ *  filled in and our own rules added. */
 export interface FrozenMarkup extends FrozenArtifact {
   drawn?: boolean;
 }
@@ -33,14 +33,11 @@ export interface FrozenMarkup extends FrozenArtifact {
  */
 function fromDocument(): FrozenMarkup | null {
   const root = document.querySelector(".frozen-root");
-  const css = [...document.querySelectorAll("style")]
-    .map((style) => style.textContent)
-    .find((text) => text.endsWith(FROZEN_ENHANCE_CSS));
-  if (!root || css === undefined) return null;
+  if (!root) return null;
   const phone = document.querySelector("style[data-rd-phone]");
   return {
     template: root.outerHTML + (phone?.outerHTML ?? ""),
-    styleCss: css.slice(0, -FROZEN_ENHANCE_CSS.length),
+    styleCss: document.querySelector("style[data-rd-page]")?.textContent ?? "",
     drawn: true,
   };
 }

@@ -8,7 +8,7 @@ vi.mock("$app/env", () => ({
 }));
 
 import { frozenArtifacts } from "./artifacts";
-import { FROZEN_ENHANCE_CSS, renderFrozen } from "./enhance";
+import { renderFrozen } from "./enhance";
 import { frozenMarkup } from "./markup";
 import { styleTag } from "./substitute";
 
@@ -33,11 +33,11 @@ describe("frozenMarkup", () => {
   it("reads the first page back out of the document, whole", async () => {
     const { template } = frozenArtifacts["home"]!;
     // Not the committed one: Vitest reads a .css file as empty.
-    const styleCss = ".rd-band{color:red}";
+    const styleCss = ".rd-band{color:red} ";
     const key = /⟦i:([^⟧]+)⟧/.exec(template)![1]!;
     const url = "https://images.prismic.io/x/a.jpg";
     const drawn = renderFrozen(template, new Map([[key, { url, width: 4000, height: 3000 }]]));
-    document.head.innerHTML = `<style>a{}</style>${styleTag(styleCss + FROZEN_ENHANCE_CSS)}`;
+    document.head.innerHTML = `<style>a{}</style>${styleTag(styleCss)}`;
     document.body.innerHTML = `<div><b></b>${drawn}<i></i></div>`;
 
     const read = await frozenMarkup("home");
@@ -57,6 +57,8 @@ describe("frozenMarkup", () => {
 
   it("gives a page opened from another one its markup", async () => {
     document.documentElement.dataset.hydrated = "";
+    // The page it was opened from is still on the screen.
+    document.body.innerHTML = `<div class="frozen-root">Home</div>`;
     expect(await frozenMarkup("3333-empire")).toEqual(frozenArtifacts["3333-empire"]);
   });
 });

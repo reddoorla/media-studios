@@ -364,5 +364,5 @@ export function substitute(template: string, values: Map<string, SlotValue>): st
  * in TS keeps that token out of the component source.
  */
 export function styleTag(css: string): string {
-  return `<style>${css}</style>`;
+  return `<style data-rd-page>${css}</style>`;
 }

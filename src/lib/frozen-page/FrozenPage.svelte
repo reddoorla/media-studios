@@ -43,7 +43,7 @@
     styleCss: string;
     /** Content slots: image → resolved url, text → HTML-safe string. */
     slots: FrozenSlot[];
-    /** The template's slots are already filled in (markup.ts). */
+    /** Both are the server's finished page: nothing to fill in or add (markup.ts). */
     drawn?: boolean;
   } = $props();
 
@@ -222,7 +222,7 @@
 <svelte:head>
   <!-- svelte-ignore hydration_html_changed -->
   <!-- eslint-disable-next-line svelte/no-at-html-tags -- trusted freeze-emitted style block (build-time, no user input) -->
-  {@html styleTag(styleCss + FROZEN_ENHANCE_CSS)}
+  {@html styleTag(drawn ? styleCss : styleCss + FROZEN_ENHANCE_CSS)}
 </svelte:head>
 
 <!-- svelte-ignore hydration_html_changed -->

@@ -46,7 +46,7 @@ describe("substitute", () => {
 
 describe("styleTag", () => {
   it("wraps css in a style element", () => {
-    expect(styleTag(".x{color:red}")).toBe("<style>.x{color:red}</style>");
+    expect(styleTag(".x{color:red}")).toBe("<style data-rd-page>.x{color:red}</style>");
   });
 
   describe("alt text on background images", () => {
