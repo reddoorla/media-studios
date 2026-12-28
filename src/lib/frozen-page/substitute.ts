@@ -340,7 +340,7 @@ export function substitute(template: string, values: Map<string, SlotValue>): st
     return `${tag.slice(0, -1)} data-rd-img="${n}">`;
   });
   const phoneStyle = phoneRules.length
-    ? `<style data-rd-phone>@media (max-width:${PHONE_IMAGE_WIDTH}px){${phoneRules.join("")}}</style>`
+    ? `<style>@media (max-width:${PHONE_IMAGE_WIDTH}px){${phoneRules.join("")}}</style>`
     : "";
   return (
     annotateAlts(marked, values)
@@ -364,5 +364,5 @@ export function substitute(template: string, values: Map<string, SlotValue>): st
  * in TS keeps that token out of the component source.
  */
 export function styleTag(css: string): string {
-  return `<style data-rd-page>${css}</style>`;
+  return `<style>${css}</style>`;
 }
