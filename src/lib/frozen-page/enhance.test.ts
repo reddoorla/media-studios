@@ -279,6 +279,17 @@ describe("linkDataLinks", () => {
     expect(doc.querySelector("#t-item-0")?.hasAttribute("aria-hidden")).toBe(false);
   });
 
+  it("leaves the first block of a named tile that is not a photo readable", () => {
+    // Without a photo behind it the block is the tile's own content, not a
+    // caption bar the link repeats (#11).
+    const out = linkDataLinks(
+      '<div id="t" data-link="/3355-empire"><div id="t-item-0" class="blocks1">Text</div></div>',
+    );
+    const doc = new DOMParser().parseFromString(out, "text/html");
+    expect(doc.querySelector("#t > a")?.getAttribute("aria-label")).toBe("3355 Empire");
+    expect(doc.querySelector("#t-item-0")?.hasAttribute("aria-hidden")).toBe(false);
+  });
+
   it("gives an unnamed target a pointer-only link, kept out of the tab order", () => {
     expect(linkDataLinks('<div id="a" data-link="/elsewhere">')).toContain(
       '<a class="rd-datalink" href="/elsewhere" tabindex="-1" aria-hidden="true"></a>',

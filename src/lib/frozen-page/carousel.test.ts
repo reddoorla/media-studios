@@ -361,6 +361,32 @@ describe("preloading the offscreen photographs", () => {
     expect(requested).toEqual([phone(0), phone(1), phone(2)]);
   });
 
+  it("warms the other photographs when the screen crosses the phone width", async () => {
+    let crossed: (() => void) | undefined;
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      addEventListener: (_: string, fn: () => void) => {
+        if (query === "(max-width:800px)") crossed = fn;
+      },
+      removeEventListener: () => {
+        if (query === "(max-width:800px)") crossed = undefined;
+      },
+    }));
+    const cleanup = hydrateCarousels();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(requested).toHaveLength(3);
+
+    const phone = (i: number) => `https://images.prismic.io/phone-${i}.jpg`;
+    els().forEach((slide, i) => {
+      slide.querySelector<HTMLElement>("div")!.style.backgroundImage = `url("${phone(i)}")`;
+    });
+    crossed!();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(requested.slice(3)).toEqual([phone(0), phone(1), phone(2)]);
+    cleanup();
+    expect(crossed).toBeUndefined();
+  });
+
   it("does not fire if the cleanup runs first", async () => {
     const halt = hydrate();
     halt();

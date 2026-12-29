@@ -65,6 +65,8 @@
 // open in a background tab. A visible pause control would be the belt-and-
 // braces version; it is not in the design, so it is not invented here.
 
+import { PHONE_IMAGE_WIDTH } from "./substitute";
+
 /** Arrow button ids are the slider's block id plus these suffixes. */
 const ARROWS = { prev: "-left", next: "-right" } as const;
 
@@ -460,8 +462,22 @@ export function hydrateCarousels(root: ParentNode = document): () => void {
     // file's requirement, not the design's.
     track.style.position = "relative";
 
-    // Every slide's photograph, warmed before anything needs to show it.
-    cleanups.push(preloadSlides(s.warm));
+    // Every slide's photograph, warmed before anything needs to show it, and
+    // again when the screen crosses the width where a phone's photographs take
+    // over: the ones already warm are no longer the ones it paints (#12).
+    let stopWarming = preloadSlides(s.warm);
+    const rewarm = () => {
+      stopWarming();
+      s.warm = slides.map(warmSlide);
+      stopWarming = preloadSlides(s.warm);
+    };
+    const phone =
+      typeof matchMedia !== "undefined" ? matchMedia(`(max-width:${PHONE_IMAGE_WIDTH}px)`) : null;
+    phone?.addEventListener?.("change", rewarm);
+    cleanups.push(() => {
+      phone?.removeEventListener?.("change", rewarm);
+      stopWarming();
+    });
 
     for (const [el, step] of [
       [s.prev, -1],

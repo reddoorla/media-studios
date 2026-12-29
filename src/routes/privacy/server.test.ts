@@ -17,6 +17,7 @@ vi.mock("virtual:privacy-services", () => ({
     adobeFonts: false,
     newsletter: false,
     openFreeMap: false,
+    prismic: true,
   },
 }));
 

@@ -1,7 +1,9 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import PrivacyPage from "./+page.svelte";
+import { PRIVACY_POLICY_DRAFT } from "$lib/privacy/policy";
 import type { PrivacyServices } from "$lib/privacy/services";
+import { loadSiteConfig } from "$lib/site-config";
 
 afterEach(() => cleanup());
 
@@ -15,6 +17,7 @@ const NONE: PrivacyServices = {
   adobeFonts: false,
   newsletter: false,
   openFreeMap: false,
+  prismic: false,
   turnstile: false,
 };
 
@@ -52,6 +55,21 @@ describe("the privacy page", () => {
     expect(text(container)).toContain("[effective date]");
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
   });
+
+  it.skipIf(PRIVACY_POLICY_DRAFT)(
+    "has a value for every placeholder, once this site's policy is published",
+    () => {
+      // The committed values and the committed flag: clearing one would publish
+      // "[client legal name]" to visitors (#6).
+      const { container } = page({}, {
+        legalName: "",
+        contactEmail: "",
+        effectiveDate: "",
+        ...loadSiteConfig().privacy,
+      } as Record<string, string>);
+      expect(text(container)).not.toMatch(/\[[^\]]*\]/);
+    },
+  );
 
   it("is marked DRAFT while legal review is outstanding", () => {
     const { getByTestId } = page();
@@ -103,6 +121,7 @@ describe("the privacy page", () => {
       "openFreeMap",
       "vimeo",
       "youtube",
+      "prismic",
       "netlify",
     ] as const;
     for (const id of ids) {
@@ -123,6 +142,13 @@ describe("the privacy page", () => {
     expect(text(on)).toMatch(/IP address/);
     expect(text(on)).toMatch(/area of the map/);
     expect(on.querySelector('a[href="https://openfreemap.org/"]')).not.toBeNull();
+  });
+
+  it("names Prismic, with what it receives, and does not call it a tracker", () => {
+    const { getByTestId } = page({ prismic: true });
+    expect(text(getByTestId("service-prismic"))).toMatch(/Prismic/);
+    expect(text(getByTestId("service-prismic"))).toMatch(/IP address/);
+    expect(text(getByTestId("privacy-tracking"))).toMatch(/No other party/);
   });
 
   it("names the form fields only on a site with a form", () => {

@@ -75,7 +75,7 @@ export default { csp: { directives: { ...base } } };`,
 });
 
 describe("the starter itself", () => {
-  it("lists Netlify, the Vimeo its CSP admits and the map it loads, GA4, and no forms or fonts it never loads", async () => {
+  it("lists Netlify, Prismic, the map and GA4, and no video host, form or font this site never loads", async () => {
     // The /contact route (the starter's only ingest form) is removed on this
     // site, so no form action is built and the forms service is off. The
     // Burbank map slice loads its tiles from OpenFreeMap, which the CSP admits
@@ -87,11 +87,13 @@ describe("the starter itself", () => {
       // src/hooks.client.ts starts it (launch, 2026-12-22).
       ga4: true,
       netlify: true,
-      vimeo: true,
+      // The CSP admits no Vimeo host: the films are Prismic files (#7).
+      vimeo: false,
       youtube: false,
       googleFonts: false,
       adobeFonts: false,
       openFreeMap: true,
+      prismic: true,
     });
   });
 });

@@ -911,3 +911,21 @@ Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22)
 **What stays.** `hold.ts` is kept as a guard, as on the FIT mirror, where the same test shows a real fault (`#locations` at 1280 and 900: 28 of 28 loads before, none after). It changes nothing for a visitor whose browser draws the map. One whose browser cannot is helped on some loads and not on others: `/#contact` can rest 134px high in a window 900px tall, and by the page's sizes more in a shorter one, up to 488px. Keeping the box at 600px would cure it, at the price of a tall empty box, and was not done.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe anchor landing).
+
+## 2026-12-28 — Seven small issues, and one left out after five review rounds (#28)
+
+Part of the fleet's issue cleanup (workspace `briefs/2026-12-26-issue-cleanup/`): #6, #7, #8, #11, #12, #13 and #16 in one PR, because `main` deploys and the operator merges it.
+
+**#9 was built here and taken out again.** Each frozen page carries its markup twice, as HTML and as text in the hydration script. Sending it once took `/` from 209,872 to 124,530 bytes (34.3 to 22.6KB gzipped). Svelte keeps the server's markup when it hydrates, so nothing is needed on a good load. But when hydration fails, because a proxy stripped the comments or an extension added an element, Svelte clears the page and redraws it from its props, and the second copy is what those props hold. Every replacement failed some other way: a placeholder left the page blank; loading the data again could reload the page without end; redrawing from the element Svelte had cleared lost the phone's photo rules and the page's stylesheet; recognising the stylesheet by its text turned a minified page into a 500; reading it by an attribute left a page unstyled where a proxy had moved the inline stylesheet to a file and something else had added an element. Five rounds, five faults, each caused by the last fix, for about 11KB compressed. The operator chose to leave it out (workspace `decisions/2026-12-26-2028-media-studios-28-round-stop.md`). #9 stays open for a PR of its own; the last version is at `d7d2c34`. Whoever picks it up should start from the case where hydration fails, not the one where it works.
+
+**#16** was measured with the real film held back 2.5s: play pressed before the metadata starts at 0.00, where live starts at 1.00. `loadedmetadata` already reads 1.00 in Chromium. WebKit, read in its source and not run, goes to 0:01 only at `loadeddata`, so the film waits for that too.
+
+**#13 and #12 are one rule**: a width cap applies to the picture the url serves, which is its crop. A crop made in Prismic repeats its size as `w` and `h`; that is not a width anyone chose. `/3333-empire` sends a phone 300KB of images, 401 before.
+
+**#7:** the Vimeo hosts are out of the CSP, so `/privacy` no longer names Vimeo, and it names Prismic. The Vimeo components stay as the starter ships them; a page that used one here would need the hosts back. The policy's effective date moves to the day the change goes live, on the operator's word. **#8:** the hero film's poster was as unused as the band film's, so neither is uploaded. **#12's nits** are in too: a slider warms its photographs again when the screen crosses 800px.
+
+**Belief corrected on contact.** This repo's browser suite runs on `vite dev`, not on the build, so its results say nothing about the shipped page. Four rounds' results were read as if they did.
+
+Found and not touched: `tests/interaction/axe-preload.spec.ts` fails on this site, in the untagged tier that runs only on request, because it loads a stylesheet from Google Fonts, which this site's CSP refuses.
+
+Usage: see ledger, session_013FT5PD3o5xXEmkCZ3AtLRL and session_013FT5PDQjBVvvY5K3aFnaC5.

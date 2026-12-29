@@ -6,7 +6,9 @@ export type EmbedService = "vimeo" | "youtube";
 export type FontService = "googleFonts" | "adobeFonts";
 // A map whose tiles and style come from a third-party host.
 export type MapService = "openFreeMap";
-type ThirdPartyService = EmbedService | FontService | MapService;
+// The CMS's file host: photos and films reach the page from it.
+export type MediaService = "prismic";
+type ThirdPartyService = EmbedService | FontService | MapService | MediaService;
 
 export type BuildServices = Record<ThirdPartyService, boolean> & {
   forms: boolean;
@@ -23,6 +25,7 @@ export const SERVICE_HOSTS: Record<ThirdPartyService, string[]> = {
   googleFonts: ["fonts.googleapis.com", "fonts.gstatic.com"],
   adobeFonts: ["use.typekit.net", "p.typekit.net"],
   openFreeMap: ["tiles.openfreemap.org"],
+  prismic: ["images.prismic.io"],
 };
 
 const ANALYTICS_PATTERNS = [
@@ -94,6 +97,7 @@ export const CSP_FALLBACK: Record<ThirdPartyService, string[]> = {
   googleFonts: ["style-src", "default-src"],
   adobeFonts: ["style-src", "default-src"],
   openFreeMap: ["connect-src", "default-src"],
+  prismic: ["img-src", "default-src"],
 };
 
 function listAdmits(value: unknown[], host: string): boolean {
@@ -123,7 +127,8 @@ export function deriveBuildServices(input: {
   const admitted = (service: ThirdPartyService) =>
     input.csp !== null &&
     SERVICE_HOSTS[service].some((h) => cspAdmits(input.csp!, h, CSP_FALLBACK[service]));
-  const embed = (service: EmbedService) =>
+  // What CMS content can place: the source need not name the host.
+  const embed = (service: EmbedService | MediaService) =>
     input.csp === null ? named(service) : admitted(service);
   const font = (service: FontService | MapService) =>
     named(service) && (input.csp === null || admitted(service));
@@ -139,6 +144,7 @@ export function deriveBuildServices(input: {
     googleFonts: font("googleFonts"),
     adobeFonts: font("adobeFonts"),
     openFreeMap: font("openFreeMap"),
+    prismic: embed("prismic"),
   };
 }
 
