@@ -938,3 +938,5 @@ wording, so a hung read can no longer lose a message. No form here calls
 read's `params` on, as the starters do, so the first form that does is safe, and
 its new test holds that. The built pages are the same as before the bump
 (6 of 6, ignoring hashes).
+
+**vitest 4 to 5 (2027-01-01).** The same 93 files and 940 tests (3 skipped) run and pass on 4.1.12 and 5.1.2, with no config or test change (reddoorla/reddoor-maintenance#1949).
