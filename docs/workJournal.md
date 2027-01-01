@@ -929,3 +929,14 @@ Part of the fleet's issue cleanup (workspace `briefs/2026-12-26-issue-cleanup/`)
 Found and not touched: `tests/interaction/axe-preload.spec.ts` fails on this site, in the untagged tier that runs only on request, because it loads a stylesheet from Google Fonts, which this site's CSP refuses.
 
 Usage: see ledger, session_013FT5PD3o5xXEmkCZ3AtLRL and session_013FT5PDQjBVvvY5K3aFnaC5.
+
+## 2026-12-30: `@reddoorla/maintenance` 0.122.0 to 0.127.0 (`fix/tools-0.127-and-slider-height`)
+
+0.127.0 puts a time limit on the Prismic read behind a contact form's reply
+wording, so a hung read can no longer lose a message. No form here calls
+`src/lib/server/reply-copy.ts` today, so nothing was at risk; it now passes the
+read's `params` on, as the starters do, so the first form that does is safe, and
+its new test holds that. The built pages are the same as before the bump
+(6 of 6, ignoring hashes).
+
+**vitest 4 to 5 (2027-01-01).** The same 93 files hold the same 940 tests on 4.1.12 and 5.1.2: 937 pass and 3 are skipped, with no config or test change (reddoorla/reddoor-maintenance#1949).
